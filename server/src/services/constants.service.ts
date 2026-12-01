@@ -12,4 +12,7 @@ export class ConstantsService {
             BASE_URL: process.env.BRIGHTDATA_BASE_URL || 'https://api.brightdata.com/datasets/v3/scrape',
         },
     }
+    public FORMAT_TYPES = {
+        LINKEDIN: 'linkedin',
+    }
 }
