@@ -35,6 +35,7 @@ export class Database {
   public async connect(): Promise<void> {
     try {
       const client = await this.pool.connect();
+      await client.query('CREATE EXTENSION IF NOT EXISTS vector');
       console.log('PostgreSQL connected successfully');
       client.release();
     } catch (error) {
