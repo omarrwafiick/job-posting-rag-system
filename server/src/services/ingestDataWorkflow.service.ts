@@ -2,12 +2,16 @@ import { Document } from '@langchain/core/documents';
 import { LoadDataService } from './loadData.service.js';
 import { TextSplitterService } from './textSplitter.service.js';
 import { ExtractTextService } from './extractText.service.js';
+import { EmbeddingService } from './embedding.service.js';
+import { VectorRepository } from '../repositories/vector.repository.js';
 
 export class IngestDataWorkflowService {
   constructor(
     private loadDataService: LoadDataService,
     private textSplitterService: TextSplitterService,
-    private extractTextService: ExtractTextService
+    private extractTextService: ExtractTextService,
+    private embeddingService: EmbeddingService,
+    private vectorRepository: VectorRepository,
   ) {}
 
   /**
@@ -20,7 +24,8 @@ export class IngestDataWorkflowService {
    *        Filter out invalid records.
    *        Extract text and metadata from valid records using ExtractTextService.
    *        Split the extracted texts into chunks using TextSplitterService.
-   *        Return the resulting array of Document objects.
+   *        Embed the chunks using EmbeddingService.
+   *        Save the chunks and their embeddings to the database using VectorRepository.
    * @throws Will throw an error if the workflow type is unsupported or if any service fails.
    * @example
    * const workflowService = new IngestDataWorkflowService(loadDataService, textSplitterService, extractTextService);
@@ -30,32 +35,39 @@ export class IngestDataWorkflowService {
     workflowType: string,
     input: any[],
     limitPerInput: number | null = null
-  ): Promise<Document[]> {
-    const rawData = await this.loadDataService.loadData(
-      workflowType,
-      input,
-      limitPerInput
-    );
+  ): Promise<{ scrapedRecords: number; insertedChunks: number }> {
+      const rawData = await this.loadDataService.loadData(
+        workflowType,
+        input,
+        limitPerInput
+      );
 
-    const validRecords = rawData.filter((item: any) => item && !item.error);
+      const validRecords = rawData.filter((item: any) => item && !item.error);
 
-    if (validRecords.length === 0) {
-      return [];
+      if (validRecords.length === 0) {
+        return { scrapedRecords: 0, insertedChunks: 0 };
+      }
+
+      const texts = validRecords.map((item) => 
+        this.extractTextService.extractText(workflowType, item)
+      );
+      
+      const metadatas = validRecords.map((item) =>
+        this.extractTextService.extractMetadata(item, workflowType)
+      );
+
+      const chunks = await this.textSplitterService.createDocumentsFromTexts(
+        texts,
+        metadatas
+      );
+  
+      const vectors = await this.embeddingService.embedDocuments(chunks);
+  
+      await this.vectorRepository.saveDocuments(chunks, vectors);
+
+      return {
+          scrapedRecords: validRecords.length,
+          insertedChunks: chunks.length,
+      };
     }
-
-    const texts = validRecords.map((item) => 
-      this.extractTextService.extractText(workflowType, item)
-    );
-    
-    const metadatas = validRecords.map((item) =>
-      this.extractTextService.extractMetadata(item, workflowType)
-    );
-
-    const chunks = await this.textSplitterService.createDocumentsFromTexts(
-      texts,
-      metadatas
-    );
-
-    return chunks;
-  }
 }
