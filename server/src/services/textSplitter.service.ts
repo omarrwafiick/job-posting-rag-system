@@ -12,10 +12,11 @@ export class TextSplitterService {
     return await this.splitter.splitText(text);
   }
 
-  public async splitWithMetadata(
+  public async createDocumentsFromTexts(
     texts: string[],
     metadatas: Record<string, unknown>[]
   ): Promise<Document[]> {
+    if (texts.length === 0) return [];
     return await this.splitter.createDocuments(texts, metadatas);
   }
 }

@@ -1,18 +1,14 @@
 import { Document } from '@langchain/core/documents';
 import { LoadDataService } from './loadData.service.js';
 import { TextSplitterService } from './textSplitter.service.js';
-import { ConstantsService } from './constants.service.js';
-import { ContentFormatService } from './contentFormat.service.js';
+import { ExtractTextService } from './extractText.service.js';
 
 export class IngestDataWorkflowService {
-  private readonly constants = new ConstantsService().FORMAT_TYPES;
- 
   constructor(
     private loadDataService: LoadDataService,
     private textSplitterService: TextSplitterService,
-    private contentFormatService: ContentFormatService,
+    private extractTextService: ExtractTextService
   ) {}
-
 
   public async execute(
     workflowType: string,
@@ -25,29 +21,25 @@ export class IngestDataWorkflowService {
       limitPerInput
     );
 
-    const documents = await this.getDocuments(rawData, workflowType);
+    const validRecords = rawData.filter((item: any) => item && !item.error);
+
+    if (validRecords.length === 0) {
+      return [];
+    }
+
+    const texts = validRecords.map((item) => 
+      this.extractTextService.extractText(workflowType, item)
+    );
     
-    return documents;
-  }
+    const metadatas = validRecords.map((item) =>
+      this.extractTextService.extractMetadata(item, workflowType)
+    );
 
-  private async getDocuments(
-    rawData: any[],
-    workflowType: string  
-  ): Promise<Document[]> {
-     const validItems = rawData.filter((item: any) => !item.error);
-
-    const texts = validItems.map((item) => this.contentFormatService.formatRecordToText(this.constants.LINKEDIN, item));
-    const metadatas = validItems.map((item: any) => ({
-      source: item.url || item.input?.url || 'brightdata',
-      workflowType,
-      name: item.name || item.job_title || 'unknown',
-    }));
-
-    const documents = await this.textSplitterService.splitWithMetadata(
+    const chunks = await this.textSplitterService.createDocumentsFromTexts(
       texts,
       metadatas
     );
 
-    return documents;
+    return chunks;
   }
 }
