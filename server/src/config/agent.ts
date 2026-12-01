@@ -1,8 +1,8 @@
 import { createReactAgent } from '@langchain/langgraph/prebuilt';
-import model from './model';
+import { agentModel } from './models';
 
 const agent = createReactAgent({
-  llm: model,
+  llm: agentModel,
   tools: [],
 }); 
 
