@@ -1,3 +1,5 @@
+import { ConstantsService } from "./constants.service";
+
 export interface UrlInput {
   url: string;
 }
@@ -26,8 +28,9 @@ interface ScrapeOptions {
 }
 
 export class BrightDataService {
-  private readonly apiKey: string;
-  private readonly baseUrl = 'https://api.brightdata.com/datasets/v3/scrape';
+  private readonly constants = new ConstantsService().BRIGHTDATA;
+  private readonly apiKey: string | undefined = process.env.BRIGHTDATA_API_KEY;
+  private readonly baseUrl = this.constants.CONFIG.BASE_URL;
 
   private readonly datasets = {
     profilesByUrl: 'gd_l1viktl72bvl7bjuj0',
@@ -38,10 +41,9 @@ export class BrightDataService {
   } as const;
 
   constructor() {
-    if (!process.env.BRIGHTDATA_API_KEY) {
+    if (!this.apiKey) {
       throw new Error('BRIGHTDATA_API_KEY is missing in environment variables');
     }
-    this.apiKey = process.env.BRIGHTDATA_API_KEY;
   }
 
   private async executeScrape<T = Record<string, unknown>>(
