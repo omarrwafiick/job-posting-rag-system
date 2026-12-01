@@ -7,6 +7,8 @@ import {
   validatorCompiler,
   ZodTypeProvider,
 } from 'fastify-type-provider-zod';
+import { CronJobsScheduler } from './cronjobs';
+import { IngestionCronJob } from './cronjobs/ingestion.cronJob';
 
 export class App {
   public app: FastifyInstance;
@@ -33,6 +35,7 @@ export class App {
     this.initializeMiddlewares();
     this.initializeRoutes();
     this.initializeErrorHandling();
+    this.initializeCronJobsScheduler();
   }
 
   private initializeConfigs(): void {
@@ -75,6 +78,11 @@ export class App {
         message: error.message || 'Something went wrong',
       });
     });
+  }
+
+  private initializeCronJobsScheduler(): void {
+    const cronJobsScheduler = new CronJobsScheduler([IngestionCronJob]);
+    cronJobsScheduler.start();
   }
 
   public async listen(port: number, host = '0.0.0.0'): Promise<void> {

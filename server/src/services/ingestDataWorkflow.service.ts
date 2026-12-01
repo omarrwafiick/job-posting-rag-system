@@ -31,11 +31,11 @@ export class IngestDataWorkflowService {
    * const workflowService = new IngestDataWorkflowService(loadDataService, textSplitterService, extractTextService);
    * const documents = await workflowService.execute('linkedin', inputData, 10);
    */
-  public async execute(
-    workflowType: string,
-    input: any[],
-    limitPerInput: number | null = null
-  ): Promise<{ scrapedRecords: number; insertedChunks: number }> {
+    public async execute(
+      workflowType: string,
+      input: any[],
+      limitPerInput: number | null = null
+    ): Promise<{ scrapedRecords: number; insertedChunks: number }> {
       const rawData = await this.loadDataService.loadData(
         workflowType,
         input,
