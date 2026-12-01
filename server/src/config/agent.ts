@@ -1,4 +1,5 @@
 import { ChatAnthropic } from '@langchain/anthropic';
+import { createReactAgent } from '@langchain/langgraph/prebuilt';
 
 const model = new ChatAnthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -7,4 +8,9 @@ const model = new ChatAnthropic({
   maxTokens: 1024,
 });
 
-export default model;
+const agent = createReactAgent({
+  llm: model,
+  tools: [],
+}); 
+
+export default agent;
