@@ -18,8 +18,4 @@ export class EmbeddingService {
     const texts = documents.map((doc) => doc.pageContent);
     return await this.model.embedDocuments(texts);
   }
-
-  public async embedQuery(query: string): Promise<number[]> {
-    return await this.model.embedQuery(query);
-  }
 }
