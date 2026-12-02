@@ -21,13 +21,13 @@ export class VectorRepository implements VectorRepositoryInterface<Document> {
   }
  
   public async similaritySearch(
-    queryEmbedding: number[],
+    query: string,
     limit = 5,
     minSimilarity = 0.5
   ) {
     const similarity = sql<number>`1 - (${cosineDistance(
       documentChunks.embedding,
-      queryEmbedding
+      query
     )})`;
 
     return await db

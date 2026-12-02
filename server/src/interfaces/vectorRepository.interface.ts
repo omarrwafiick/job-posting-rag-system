@@ -1,7 +1,7 @@
 export interface VectorRepositoryInterface<T> {
   saveDocuments(documents: T[], embeddings: number[][]): Promise<void>;
   similaritySearch(
-    queryEmbedding: number[],
+    query: string,
     limit?: number,
     minSimilarity?: number
   ): Promise<{
