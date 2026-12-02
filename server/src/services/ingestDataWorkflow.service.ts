@@ -16,20 +16,16 @@ export class IngestDataWorkflowService<T> {
 
   /**
    * Executes the data ingestion workflow.
-   * @param workflowType - The type of workflow to execute.
-   * @param input - The input data for the workflow.
-   * @param limitPerInput - Optional limit on the number of items to process per input.
-   * @returns A promise that resolves to an array of Document objects.
-   * @steps Load data using LoadDataService.
-   *        Filter out invalid records.
-   *        Extract text and metadata from valid records using ExtractTextService.
-   *        Split the extracted texts into chunks using TextSplitterService.
-   *        Embed the chunks using EmbeddingService.
-   *        Save the chunks and their embeddings to the database using VectorRepository.
-   * @throws Will throw an error if the workflow type is unsupported or if any service fails.
-   * @example
-   * const workflowService = new IngestDataWorkflowService(loadDataService, textSplitterService, extractTextService);
-   * const documents = await workflowService.execute('linkedin', inputData, 10);
+    * @param workflowType - The type of workflow to execute.
+    * @param input - The input data for the workflow.
+    * @returns An object containing the number of scraped records and inserted chunks.
+    * @throws Will throw an error if any step in the workflow fails.
+    * @dependencies This method depends on the following services:
+    * - LoadDataServiceInterface: Responsible for loading raw data based on the workflow type.
+    * - TextSplitterServiceInterface: Responsible for splitting extracted text into manageable chunks.
+    * - ExtractTextServiceInterface: Responsible for extracting text and metadata from raw records.
+    * - EmbeddingServiceInterface: Responsible for generating embeddings for document chunks.
+    * - VectorRepositoryInterface: Responsible for saving document chunks and their embeddings to a vector database.`
    */
     public async execute(
       workflowType: string,
