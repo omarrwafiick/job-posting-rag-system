@@ -1,5 +1,6 @@
 import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
+import { logger } from '../utils/logger.util';
 
 export class Database {
   private static instance: Database;
@@ -19,7 +20,7 @@ export class Database {
     });
 
     this.pool.on('error', (err) => {
-      console.error('Unexpected PostgreSQL pool error:', err);
+      logger.error('Unexpected PostgreSQL pool error:', err);
     });
 
     this.db = drizzle(this.pool);
@@ -36,17 +37,17 @@ export class Database {
     try {
       const client = await this.pool.connect();
       await client.query('CREATE EXTENSION IF NOT EXISTS vector');
-      console.log('PostgreSQL connected successfully');
+      logger.info('PostgreSQL connected successfully');
       client.release();
     } catch (error) {
-      console.error('Failed to connect to PostgreSQL:', error);
+      logger.error('Failed to connect to PostgreSQL:', { error });
       process.exit(1);
     }
   }
 
   public async disconnect(): Promise<void> {
     await this.pool.end();
-    console.log('PostgreSQL pool closed');
+    logger.info('PostgreSQL pool closed');
   }
 
   public async healthCheck(): Promise<boolean> {

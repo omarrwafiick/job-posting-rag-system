@@ -1,4 +1,5 @@
 import cron from 'node-cron';
+import { logger } from '../utils/logger.util';
 
 export interface AppJob {
   name: string;
@@ -16,12 +17,12 @@ export class CronJobsScheduler {
     public start(): void {
         for (const job of this.jobs) {
             cron.schedule(job.schedule, async () => {
-            console.log('⏳ Starting scheduled LinkedIn ingestion...');
+            logger.info('⏳ Starting scheduled LinkedIn ingestion...');
             try {
                 await job.task();
-                console.log(`Scheduled job complete`);
+                logger.info(`Scheduled job complete`);
             } catch (error) {
-                console.error('Scheduled job failed:', error);
+                logger.error('Scheduled job failed:', { error });
             }
             });
         }
