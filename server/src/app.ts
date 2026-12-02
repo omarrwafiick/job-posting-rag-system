@@ -95,7 +95,7 @@ export class App {
   }
 
   private initializeCronJobsScheduler(): void {
-    const cronJobsScheduler = new CronJobsScheduler([IngestionCronJob]);
+    const cronJobsScheduler = new CronJobsScheduler([...IngestionCronJob]);
     cronJobsScheduler.start();
   }
 
