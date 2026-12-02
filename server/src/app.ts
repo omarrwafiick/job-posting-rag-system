@@ -9,6 +9,9 @@ import {
 } from 'fastify-type-provider-zod';
 import { CronJobsScheduler } from './cronjobs';
 import { IngestionCronJob } from './cronjobs/ingestion.cronJob';
+import { chatRoutes } from './routes/chat.routes.js';
+import { handleResponse } from './utils/response.util';
+import rateLimit from '@fastify/rate-limit'
 
 export class App {
   public app: FastifyInstance;
@@ -38,7 +41,7 @@ export class App {
     this.initializeCronJobsScheduler();
   }
 
-  private initializeConfigs(): void {
+  private initializeConfigs(): void {;
     this.app.setValidatorCompiler(validatorCompiler);
     this.app.setSerializerCompiler(serializerCompiler);
   }
@@ -49,15 +52,24 @@ export class App {
       origin: process.env.CORS_ORIGIN || '*',
     });
     this.app.register(sensible);
+
+    this.app.register(rateLimit, {
+      max: 100,
+      timeWindow: '1 minute',
+      errorResponseBuilder: (_request, context) => ({
+        statusCode: 429,
+        error: 'Too Many Requests',
+        message: `Rate limit exceeded. Try again in ${context.after}.`,
+      }),
+    });
   }
 
   private initializeRoutes(): void {
     this.app.withTypeProvider<ZodTypeProvider>().get('/health', async () => {
-      return { status: 'ok', timestamp: new Date().toISOString() };
+      return handleResponse(true, { status: 'ok', timestamp: new Date().toISOString() });
     });
-
-    // Register modular routes here:
-    // this.app.register(agentRoutes, { prefix: '/api/v1/agent' });
+    const prefix = `${process.env.API_PREFIX}/${process.env.API_VERSION}` || '/api/v1';
+    chatRoutes(this.app, prefix);
   }
 
   private initializeErrorHandling(): void {
@@ -73,9 +85,11 @@ export class App {
       }
 
       return reply.status(error.statusCode || 500).send({
-        statusCode: error.statusCode || 500,
-        error: error.name || 'Internal Server Error',
-        message: error.message || 'Something went wrong',
+        ...handleResponse(false, {
+          statusCode: error.statusCode || 500,
+          error: error.name || 'Internal Server Error',
+          message: error.message || 'Something went wrong',
+        }),
       });
     });
   }

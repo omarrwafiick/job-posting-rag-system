@@ -25,6 +25,7 @@
   "dependencies": {
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.0",
+    "@fastify/rate-limit": "^11.3.0",
     "@fastify/sensible": "^6.0.8",
     "@langchain/anthropic": "^1.6.6",
     "@langchain/core": "^1.5.1",

@@ -1,7 +1,7 @@
 import agent from "../config/agent";
 import { logger } from "../utils/logger.util";
 
-export class RetrieveGenerateService<T> {
+export class RetrieveGenerateService{
     async execute(query: string): Promise<any> {
         logger.info(`Executing retrieve and generate workflow for query: ${query}`);
 
