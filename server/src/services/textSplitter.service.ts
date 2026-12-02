@@ -1,7 +1,8 @@
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
+import { TextSplitterServiceInterface } from '../interfaces/textSplitter.interface';
 import { Document } from '@langchain/core/documents';
 
-export class TextSplitterService {
+export class TextSplitterService implements TextSplitterServiceInterface<Document> {
   private splitter = new RecursiveCharacterTextSplitter({
     chunkSize: 1000,
     chunkOverlap: 200,
@@ -16,7 +17,9 @@ export class TextSplitterService {
     texts: string[],
     metadatas: Record<string, unknown>[]
   ): Promise<Document[]> {
-    if (texts.length === 0) return [];
+    if (texts.length !== metadatas.length) {
+      throw new Error('Texts and metadatas arrays must have the same length.');
+    }
     return await this.splitter.createDocuments(texts, metadatas);
   }
 }

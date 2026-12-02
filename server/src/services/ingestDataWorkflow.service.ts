@@ -1,17 +1,17 @@
+import { LoadDataServiceInterface } from '../interfaces/loadData.interface.js';
+import { TextSplitterServiceInterface } from '../interfaces/textSplitter.interface.js';
+import { ExtractTextServiceInterface } from '../interfaces/extractText.interface.js';
+import { EmbeddingServiceInterface } from '../interfaces/embedding.interface.js';
+import { VectorRepositoryInterface } from '../interfaces/vectorRepository.interface.js';
 import { Document } from '@langchain/core/documents';
-import { LoadDataService } from './loadData.service.js';
-import { TextSplitterService } from './textSplitter.service.js';
-import { ExtractTextService } from './extractText.service.js';
-import { EmbeddingService } from './embedding.service.js';
-import { VectorRepository } from '../repositories/vector.repository.js';
 
 export class IngestDataWorkflowService {
   constructor(
-    private loadDataService: LoadDataService,
-    private textSplitterService: TextSplitterService,
-    private extractTextService: ExtractTextService,
-    private embeddingService: EmbeddingService,
-    private vectorRepository: VectorRepository,
+    private loadDataService: LoadDataServiceInterface,
+    private textSplitterService: TextSplitterServiceInterface<Document>,
+    private extractTextService: ExtractTextServiceInterface,
+    private embeddingService: EmbeddingServiceInterface<Document>,
+    private vectorRepository: VectorRepositoryInterface<Document>,
   ) {}
 
   /**
@@ -34,12 +34,10 @@ export class IngestDataWorkflowService {
     public async execute(
       workflowType: string,
       input: any[],
-      limitPerInput: number | null = null
     ): Promise<{ scrapedRecords: number; insertedChunks: number }> {
-      const rawData = await this.loadDataService.loadData(
+      const rawData = await this.loadDataService.execute(
         workflowType,
         input,
-        limitPerInput
       );
 
       const validRecords = rawData.filter((item: any) => item && !item.error);
@@ -49,7 +47,7 @@ export class IngestDataWorkflowService {
       }
 
       const texts = validRecords.map((item) => 
-        this.extractTextService.extractText(workflowType, item)
+        this.extractTextService.extractText(item)
       );
       
       const metadatas = validRecords.map((item) =>

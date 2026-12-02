@@ -2,8 +2,9 @@ import { cosineDistance, desc, gt, sql } from 'drizzle-orm';
 import { Document } from '@langchain/core/documents';
 import { db } from '../config/db.js';
 import { documentChunks } from '../models/schema.js';
+import { VectorRepositoryInterface } from '../interfaces/vectorRepository.interface.js';
 
-export class VectorRepository {
+export class VectorRepository implements VectorRepositoryInterface<Document> {
   public async saveDocuments(
     documents: Document[],
     embeddings: number[][]

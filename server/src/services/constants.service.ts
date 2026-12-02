@@ -11,8 +11,26 @@ export class ConstantsService {
             API_KEY: process.env.BRIGHTDATA_API_KEY || '',
             BASE_URL: process.env.BRIGHTDATA_BASE_URL || 'https://api.brightdata.com/datasets/v3/scrape',
         },
+        DATASET_IDS: {
+            PROFILES_BY_URL: 'gd_l1viktl72bvl7bjuj0',
+            COMPANIES_BY_URL: 'gd_l1vikfnt1wgvvqz95w',
+            JOBS_BY_KEYWORD: 'gd_lpfll7v5hcqtkxl6l',
+            POSTS_BY_COMPANY_URL: 'gd_lyy3tktm25m4avu764',
+            PROFILES_BY_NAME: 'gd_m8d03he47z8nwb5xc',
+        },
+        URLS:{
+            LINKEDIN: 'https://www.linkedin.com',
+        }
     }
     public FORMAT_TYPES = {
         LINKEDIN: 'linkedin',
+    }
+    public OBJECT_CONTAINER_KEYS = {
+        INGEST_DATA_WORKFLOW_SERVICE: 'INGEST_DATA_WORKFLOW_SERVICE',
+        LOAD_DATA_SERVICE: 'LOAD_DATA_SERVICE',
+        TEXT_SPLITTER_SERVICE: 'TEXT_SPLITTER_SERVICE',
+        EXTRACT_TEXT_SERVICE: 'EXTRACT_TEXT_SERVICE',
+        EMBEDDING_SERVICE: 'EMBEDDING_SERVICE',
+        VECTOR_REPOSITORY: 'VECTOR_REPOSITORY',
     }
 }

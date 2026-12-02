@@ -1,15 +1,9 @@
-import { ConstantsService } from "./constants.service";
+import { ExtractTextServiceInterface } from "../interfaces/extractText.interface";
 
-export class ExtractTextService {
-    private readonly constants = new ConstantsService().FORMAT_TYPES;
+export class ExtractBrightDataTextService implements ExtractTextServiceInterface {
 
-    public extractText(type: string, item: Record<string, unknown>): string {
-        switch (type) {
-            case this.constants.LINKEDIN:
-                return this.formatLinkedInRecord(item);
-            default:
-                throw new Error(`Unsupported content format type: ${type}`);
-        }
+    public extractText(item: Record<string, unknown>): string {
+        return this.formatLinkedInRecord(item);
     }
 
     public extractMetadata(

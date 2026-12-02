@@ -27,17 +27,17 @@ interface ScrapeOptions {
   discoverBy?: string;
 }
 
-export class BrightDataService {
+export class BrightDataLinkdinScrapeService {
   private readonly constants = new ConstantsService().BRIGHTDATA;
   private readonly apiKey: string | undefined = process.env.BRIGHTDATA_API_KEY;
   private readonly baseUrl = this.constants.CONFIG.BASE_URL;
 
   private readonly datasets = {
-    profilesByUrl: 'gd_l1viktl72bvl7bjuj0',
-    companiesByUrl: 'gd_l1vikfnt1wgvvqz95w',
-    jobsByKeyword: 'gd_lpfll7v5hcqtkxl6l',
-    postsByCompanyUrl: 'gd_lyy3tktm25m4avu764',
-    profilesByName: 'gd_m8d03he47z8nwb5xc',
+    profilesByUrl: this.constants.DATASET_IDS.PROFILES_BY_URL,
+    companiesByUrl: this.constants.DATASET_IDS.COMPANIES_BY_URL,
+    jobsByKeyword: this.constants.DATASET_IDS.JOBS_BY_KEYWORD,
+    postsByCompanyUrl: this.constants.DATASET_IDS.POSTS_BY_COMPANY_URL,
+    profilesByName: this.constants.DATASET_IDS.PROFILES_BY_NAME,
   } as const;
 
   constructor() {
@@ -70,7 +70,7 @@ export class BrightDataService {
       },
       body: JSON.stringify({
         input: options.input,
-        limit_per_input: options.limitPerInput ?? null,
+        limit_per_input: options.limitPerInput ?? 20,
       }),
     });
 
@@ -85,7 +85,7 @@ export class BrightDataService {
 
   public async scrapeProfilesByUrl(
     urls: string[],
-    limitPerInput: number | null = null
+    limitPerInput: number = 20
   ) {
     return this.executeScrape({
       datasetId: this.datasets.profilesByUrl,
@@ -96,7 +96,7 @@ export class BrightDataService {
 
   public async scrapeCompaniesByUrl(
     urls: string[],
-    limitPerInput: number | null = null
+    limitPerInput: number = 20
   ) {
     return this.executeScrape({
       datasetId: this.datasets.companiesByUrl,
@@ -107,7 +107,7 @@ export class BrightDataService {
 
   public async discoverJobsByKeyword(
     queries: JobKeywordInput[],
-    limitPerInput: number | null = null
+    limitPerInput: number = 20
   ) {
     const formattedInput = queries.map((q) => ({
       location: q.location,
@@ -129,7 +129,7 @@ export class BrightDataService {
 
   public async discoverPostsByCompanyUrl(
     urls: string[],
-    limitPerInput: number | null = null
+    limitPerInput: number = 20
   ) {
     return this.executeScrape({
       datasetId: this.datasets.postsByCompanyUrl,
@@ -142,10 +142,10 @@ export class BrightDataService {
 
   public async scrapeProfilesByName(
     people: PersonSearchInput[],
-    limitPerInput: number | null = null
+    limitPerInput: number = 20
   ) {
     const formattedInput = people.map((person) => ({
-      url: person.url ?? 'https://www.linkedin.com',
+      url: person.url ?? this.constants.URLS.LINKEDIN,
       first_name: person.first_name,
       last_name: person.last_name,
     }));
@@ -157,5 +157,3 @@ export class BrightDataService {
     });
   }
 }
-
-export const brightDataService = new BrightDataService();
