@@ -5,13 +5,14 @@ import { ExtractBrightDataTextService } from "../services/extractBrightDataText.
 import { IngestDataWorkflowService } from "../services/ingestDataWorkflow.service";
 import { LoadBrightDataService } from "../services/LoadBrightData.service";
 import { TextSplitterService } from "../services/textSplitter.service";
+import { Document } from "@langchain/core/documents";
 
 export class ObjectContainer {
     private static constansService = new ConstantsService().OBJECT_CONTAINER_KEYS;
     public static getObject(key: string): any {
         switch(key){
             case this.constansService.INGEST_DATA_WORKFLOW_SERVICE:
-                return new IngestDataWorkflowService(
+                return new IngestDataWorkflowService<Document>(
                     this.getObject(this.constansService.LOAD_DATA_SERVICE),
                     this.getObject(this.constansService.TEXT_SPLITTER_SERVICE),
                     this.getObject(this.constansService.EXTRACT_TEXT_SERVICE),

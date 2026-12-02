@@ -3,16 +3,15 @@ import { TextSplitterServiceInterface } from '../interfaces/textSplitter.interfa
 import { ExtractTextServiceInterface } from '../interfaces/extractText.interface.js';
 import { EmbeddingServiceInterface } from '../interfaces/embedding.interface.js';
 import { VectorRepositoryInterface } from '../interfaces/vectorRepository.interface.js';
-import { Document } from '@langchain/core/documents';
 import { logger } from '../utils/logger.util.js';
 
-export class IngestDataWorkflowService {
+export class IngestDataWorkflowService<T> {
   constructor(
     private loadDataService: LoadDataServiceInterface,
-    private textSplitterService: TextSplitterServiceInterface<Document>,
+    private textSplitterService: TextSplitterServiceInterface<T>,
     private extractTextService: ExtractTextServiceInterface,
-    private embeddingService: EmbeddingServiceInterface<Document>,
-    private vectorRepository: VectorRepositoryInterface<Document>,
+    private embeddingService: EmbeddingServiceInterface<T>,
+    private vectorRepository: VectorRepositoryInterface<T>,
   ) {}
 
   /**
