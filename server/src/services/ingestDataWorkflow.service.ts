@@ -4,6 +4,7 @@ import { ExtractTextServiceInterface } from '../interfaces/extractText.interface
 import { EmbeddingServiceInterface } from '../interfaces/embedding.interface.js';
 import { VectorRepositoryInterface } from '../interfaces/vectorRepository.interface.js';
 import { Document } from '@langchain/core/documents';
+import { logger } from '../utils/logger.util.js';
 
 export class IngestDataWorkflowService {
   constructor(
@@ -35,6 +36,7 @@ export class IngestDataWorkflowService {
       workflowType: string,
       input: any[],
     ): Promise<{ scrapedRecords: number; insertedChunks: number }> {
+      logger.info(`Starting data ingestion workflow for type: ${workflowType}`, { inputCount: input.length });
       const rawData = await this.loadDataService.execute(
         workflowType,
         input,
@@ -43,9 +45,12 @@ export class IngestDataWorkflowService {
       const validRecords = rawData.filter((item: any) => item && !item.error);
 
       if (validRecords.length === 0) {
+        logger.warn(`No valid records found for workflow type: ${workflowType}`, { rawData });
         return { scrapedRecords: 0, insertedChunks: 0 };
       }
 
+      logger.info(`Valid records found: ${validRecords.length} for workflow type: ${workflowType}`);
+      
       const texts = validRecords.map((item) => 
         this.extractTextService.extractText(item)
       );
@@ -54,15 +59,25 @@ export class IngestDataWorkflowService {
         this.extractTextService.extractMetadata(item, workflowType)
       );
 
+      logger.info(`Extracted texts and metadata for workflow type: ${workflowType}`, { textsCount: texts.length, metadatasCount: metadatas.length });
+     
       const chunks = await this.textSplitterService.createDocumentsFromTexts(
         texts,
         metadatas
       );
   
+      logger.info(`Created document chunks for workflow type: ${workflowType}`, { chunksCount: chunks.length });
+      
       const vectors = await this.embeddingService.embedDocuments(chunks);
   
+      logger.info(`Generated embeddings for document chunks for workflow type: ${workflowType}`, { vectorsCount: vectors.length });
+      
+      logger.info(`Saving document chunks and embeddings for workflow type: ${workflowType}`);
+      
       await this.vectorRepository.saveDocuments(chunks, vectors);
 
+      logger.info(`Data ingestion workflow completed for type: ${workflowType}`, { scrapedRecords: validRecords.length, insertedChunks: chunks.length });
+      
       return {
           scrapedRecords: validRecords.length,
           insertedChunks: chunks.length,
