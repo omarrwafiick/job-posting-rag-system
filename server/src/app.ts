@@ -11,15 +11,22 @@ import { CronJobsScheduler } from './cronjobs';
 import { IngestionCronJob } from './cronjobs/ingestion.cronJob';
 import { chatRoutes } from './routes/chat.routes.js';
 import { handleResponse } from './utils/response.util';
-import rateLimit from '@fastify/rate-limit'
+import rateLimit from '@fastify/rate-limit';
+import underPressure from '@fastify/under-pressure';
+import bearerAuth from '@fastify/bearer-auth';
 
 export class App {
   public app: FastifyInstance;
 
   constructor() {
+    const isProd = process.env.NODE_ENV === 'production';
+
     this.app = Fastify({
+      trustProxy: isProd,
+      bodyLimit: 1048576,
       logger: {
         level: process.env.LOG_LEVEL || 'info',
+        redact: ['req.headers.authorization', 'req.headers["x-api-key"]'],
         transport:
           process.env.NODE_ENV !== 'production'
             ? {
@@ -48,10 +55,26 @@ export class App {
 
   private initializeMiddlewares(): void {
     this.app.register(helmet);
+
+    const allowedOrigins = process.env.CORS_ORIGIN
+      ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
+      : false;
+
     this.app.register(cors, {
-      origin: process.env.CORS_ORIGIN || '*',
+      origin: process.env.NODE_ENV === 'production' ? allowedOrigins : '*',
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
     });
+    
     this.app.register(sensible);
+
+    this.app.register(underPressure, {
+      maxEventLoopDelay: 1000,
+      maxHeapUsedBytes: 1024 * 1024 * 1024,
+      maxRssBytes: 1536 * 1024 * 1024,
+      message: 'Server is under heavy load. Please try again later.',
+      retryAfter: 50,
+    });
 
     this.app.register(rateLimit, {
       max: 100,
@@ -68,8 +91,24 @@ export class App {
     this.app.withTypeProvider<ZodTypeProvider>().get('/health', async () => {
       return handleResponse(true, { status: 'ok', timestamp: new Date().toISOString() });
     });
-    const prefix = `${process.env.API_PREFIX}/${process.env.API_VERSION}` || '/api/v1';
-    chatRoutes(this.app, prefix);
+    this.app.register(
+      async (protectedApp) => {
+        if (process.env.API_SECRET_KEY) {
+          await protectedApp.register(bearerAuth, {
+            keys: new Set([process.env.API_SECRET_KEY]),
+            errorResponse: () => ({
+              statusCode: 401,
+              error: 'Unauthorized',
+              message: 'Invalid or missing API Bearer token',
+            }),
+          });
+        }
+
+        const apiPrefix = process.env.API_PREFIX || '/api';
+        const apiVersion = process.env.API_VERSION || 'v1';
+        chatRoutes(protectedApp, `${apiPrefix}/${apiVersion}`);
+      }
+    );
   }
 
   private initializeErrorHandling(): void {
@@ -84,11 +123,17 @@ export class App {
         });
       }
 
-      return reply.status(error.statusCode || 500).send({
+      const statusCode = error.statusCode || 500;
+      const isProd = process.env.NODE_ENV === 'production';
+
+      return reply.status(statusCode).send({
         ...handleResponse(false, {
-          statusCode: error.statusCode || 500,
+          statusCode,
           error: error.name || 'Internal Server Error',
-          message: error.message || 'Something went wrong',
+          message:
+            isProd && statusCode >= 500
+              ? 'An unexpected internal error occurred'
+              : error.message || 'Something went wrong',
         }),
       });
     });
