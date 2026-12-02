@@ -49,15 +49,6 @@ export class Database {
     await this.pool.end();
     logger.info('PostgreSQL pool closed');
   }
-
-  public async healthCheck(): Promise<boolean> {
-    try {
-      await this.pool.query('SELECT 1');
-      return true;
-    } catch {
-      return false;
-    }
-  }
 }
 
 export const database = Database.getInstance();
