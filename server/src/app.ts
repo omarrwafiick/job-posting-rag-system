@@ -17,12 +17,12 @@ import bearerAuth from '@fastify/bearer-auth';
 
 export class App {
   public app: FastifyInstance;
+  private readonly isProd = process.env.NODE_ENV === 'production';
 
   constructor() {
-    const isProd = process.env.NODE_ENV === 'production';
 
     this.app = Fastify({
-      trustProxy: isProd,
+      trustProxy: this.isProd,
       bodyLimit: 1048576,
       logger: {
         level: process.env.LOG_LEVEL || 'info',
@@ -124,14 +124,13 @@ export class App {
       }
 
       const statusCode = error.statusCode || 500;
-      const isProd = process.env.NODE_ENV === 'production';
 
       return reply.status(statusCode).send({
         ...handleResponse(false, {
           statusCode,
           error: error.name || 'Internal Server Error',
           message:
-            isProd && statusCode >= 500
+            this.isProd && statusCode >= 500
               ? 'An unexpected internal error occurred'
               : error.message || 'Something went wrong',
         }),
