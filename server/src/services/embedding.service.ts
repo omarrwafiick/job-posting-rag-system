@@ -7,10 +7,6 @@ export class EmbeddingService implements EmbeddingServiceInterface<Document> {
   private model: OpenAIEmbeddings;
 
   constructor() {
-    if (!process.env.OPENAI_API_KEY) {
-      throw new Error('OPENAI_API_KEY is missing in environment variables');
-    }
-
     this.model = embeddingModel;
   }
 
