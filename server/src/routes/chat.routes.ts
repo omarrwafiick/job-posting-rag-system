@@ -8,7 +8,7 @@ export function chatRoutes(app: FastifyInstance, prefix: string): void {
   const chatController = new ChatController();
 
   server.post(
-    `${prefix}/chat`,
+    `/${prefix}/chat`,
     {
       schema: {
         body: ChatRequestSchema,
