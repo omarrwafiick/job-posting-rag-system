@@ -4,9 +4,10 @@ import { ConstantsService } from '../services/constants.service.js';
 import { EmbeddingService } from '../services/embedding.service.js';
 import { ExtractBrightDataTextService } from '../services/extractBrightDataText.service.js';
 import { IngestDataWorkflowService } from '../services/ingestDataWorkflow.service.js';
-import { LoadBrightDataService } from '../services/LoadBrightData.service.js';
+import { LoadBrightDataService } from '../services/loadBrightData.service.js';
 import { TextSplitterService } from '../services/textSplitter.service.js';
 import { BrightDataLinkdinScrapeService } from '../services/brightDataLinkdinScrape.service.js';
+import { JWTService } from '../services/jwt.service.js';
 
 const KEYS = new ConstantsService().OBJECT_CONTAINER_KEYS;
 
@@ -18,6 +19,7 @@ export interface ServiceRegistry {
   [KEYS.EMBEDDING_SERVICE]: EmbeddingService;
   [KEYS.VECTOR_REPOSITORY]: VectorRepository;
   [KEYS.BRIGHTDATA_SCRAPE_SERVICE]: BrightDataLinkdinScrapeService;
+  [KEYS.APP_TOKEN_SERVICE]: JWTService;
 }
 
 export type ContainerKey = keyof ServiceRegistry;
@@ -65,6 +67,9 @@ export class ObjectContainer {
 
       case KEYS.BRIGHTDATA_SCRAPE_SERVICE:
         return new BrightDataLinkdinScrapeService() as ServiceRegistry[K];
+
+      case KEYS.APP_TOKEN_SERVICE:
+        return new JWTService() as ServiceRegistry[K];
     
       default: {
         const exhaustiveCheck: never = key;

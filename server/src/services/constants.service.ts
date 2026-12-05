@@ -32,6 +32,13 @@ export class ConstantsService {
         EXTRACT_TEXT_SERVICE: 'EXTRACT_TEXT_SERVICE',
         EMBEDDING_SERVICE: 'EMBEDDING_SERVICE',
         VECTOR_REPOSITORY: 'VECTOR_REPOSITORY',
-        BRIGHTDATA_SCRAPE_SERVICE: 'BRIGHTDATA_SCRAPE_SERVICE'
+        BRIGHTDATA_SCRAPE_SERVICE: 'BRIGHTDATA_SCRAPE_SERVICE',
+        APP_TOKEN_SERVICE: 'APP_TOKEN_SERVICE'
     } as const;
+    public APP_SECURITY_KEY_DETAILS = {
+        algorithm: process.env.JWT_ISSUER||'HS512',
+        issuer: process.env.JWT_ISSUER||'default_issuer',
+        audience: process.env.JWT_AUDIENCE||'default_audience',
+        expiresIn: process.env.JWT_EXPIRES_IN||'1h',
+    }
 }

@@ -14,6 +14,7 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.11",
     "@types/node-cron": "^3.0.11",
     "@types/node-fetch": "^2.6.13",
@@ -23,9 +24,9 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@fastify/bearer-auth": "^10.1.4",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.0",
+    "@fastify/jwt": "^10.2.9",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/sensible": "^6.0.8",
     "@fastify/under-pressure": "^9.2.2",
@@ -38,6 +39,7 @@
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
     "fastify-type-provider-zod": "^7.0.0",
+    "jsonwebtoken": "^9.0.3",
     "node-cron": "^4.6.0",
     "node-fetch": "^2.7.0",
     "pg": "^8.23.1",
