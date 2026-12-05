@@ -15,4 +15,13 @@ export class EmbeddingService implements EmbeddingServiceInterface<Document> {
     const texts = documents.map((doc) => doc.pageContent);
     return await this.model.embedDocuments(texts);
   }
+
+  public async embedQuery(query: string): Promise<number[]> {
+    const cleanQuery = query.replace(/\n+/g, ' ').trim();
+    if (!cleanQuery) {
+      throw new Error('Cannot embed an empty query string');
+    }
+
+    return await this.model.embedQuery(cleanQuery);
+  }
 }
