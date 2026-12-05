@@ -23,9 +23,9 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@fastify/bearer-auth": "^10.1.4",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.0",
+    "@fastify/jwt": "^10.2.9",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/sensible": "^6.0.8",
     "@fastify/under-pressure": "^9.2.2",

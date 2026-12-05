@@ -13,7 +13,7 @@ import { chatRoutes } from './routes/chat.routes.js';
 import { handleResponse } from './utils/response.util';
 import rateLimit from '@fastify/rate-limit';
 import underPressure from '@fastify/under-pressure';
-import bearerAuth from '@fastify/bearer-auth';
+import jwt from '@fastify/jwt'
 
 export class App {
   public app: FastifyInstance;
@@ -91,16 +91,18 @@ export class App {
     this.app.withTypeProvider<ZodTypeProvider>().get('/health', async () => {
       return handleResponse(true, { status: 'ok', timestamp: new Date().toISOString() });
     });
+
     this.app.register(
       async (protectedApp) => {
-        if (process.env.API_SECRET_KEY) {
-          await protectedApp.register(bearerAuth, {
-            keys: new Set([process.env.API_SECRET_KEY]),
-            errorResponse: () => ({
-              statusCode: 401,
-              error: 'Unauthorized',
-              message: 'Invalid or missing API Bearer token',
-            }),
+
+        if (process.env.JWT_SECRET) {
+          protectedApp.register(jwt, {
+            secret: process.env.JWT_SECRET!,
+            verify: {
+              algorithms: ['HS512'],
+              allowedIss: process.env.JWT_ISSUER||'default_issuer',
+              allowedAud: process.env.JWT_AUDIENCE||'default_audience',
+            },
           });
         }
 
