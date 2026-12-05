@@ -14,10 +14,13 @@ import { handleResponse } from './utils/response.util';
 import rateLimit from '@fastify/rate-limit';
 import underPressure from '@fastify/under-pressure';
 import jwt from '@fastify/jwt'
+import { ConstantsService } from './services/constants.service';
+import { authRoutes } from './routes/auth.routes';
 
 export class App {
   public app: FastifyInstance;
   private readonly isProd = process.env.NODE_ENV === 'production';
+  private constants = new ConstantsService();
 
   constructor() {
 
@@ -91,24 +94,31 @@ export class App {
     this.app.withTypeProvider<ZodTypeProvider>().get('/health', async () => {
       return handleResponse(true, { status: 'ok', timestamp: new Date().toISOString() });
     });
+    
+    const apiPrefix = process.env.API_PREFIX || '/api';
+    const apiVersion = process.env.API_VERSION || 'v1';
+    const appURL = `${apiPrefix}/${apiVersion}`;
+    
+    this.app.register(
+      (publicApp) => {
+        authRoutes(publicApp, appURL);
+      }
+    )
 
     this.app.register(
-      async (protectedApp) => {
-
+      (protectedApp) => {
+        const securityData = this.constants.APP_SECURITY_KEY_DETAILS;
         if (process.env.JWT_SECRET) {
           protectedApp.register(jwt, {
             secret: process.env.JWT_SECRET!,
             verify: {
-              algorithms: ['HS512'],
-              allowedIss: process.env.JWT_ISSUER||'default_issuer',
-              allowedAud: process.env.JWT_AUDIENCE||'default_audience',
+              algorithms: [securityData.algorithm as any],
+              allowedIss: securityData.issuer,
+              allowedAud: securityData.audience,
             },
           });
         }
-
-        const apiPrefix = process.env.API_PREFIX || '/api';
-        const apiVersion = process.env.API_VERSION || 'v1';
-        chatRoutes(protectedApp, `${apiPrefix}/${apiVersion}`);
+        chatRoutes(protectedApp, appURL);
       }
     );
   }
