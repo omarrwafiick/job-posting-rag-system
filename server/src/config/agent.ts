@@ -7,7 +7,7 @@ import { tool } from '@langchain/core/tools';
 
 const retrievalTool = tool(
   async (query: string) => {
-    const vectorRepository = ObjectContainer.getObject(new ConstantsService().OBJECT_CONTAINER_KEYS.VECTOR_REPOSITORY) as any;
+    const vectorRepository = ObjectContainer.getObject(ConstantsService.OBJECT_CONTAINER_KEYS.VECTOR_REPOSITORY) as any;
     const results = await vectorRepository.similaritySearch(query, 5, 0.7);
     return results.map((result: any) => result.pageContent).join('\n');
   },

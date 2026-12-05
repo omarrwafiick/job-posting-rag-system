@@ -3,7 +3,7 @@ import { ObjectContainer } from '../config/objectContainer.js';
 import { ConstantsService } from '../services/constants.service.js';
 import { runWithPgLock } from '../utils/cronLock.util.js';
 
-const constants = new ConstantsService();
+const constants = ConstantsService;
 
 export const IngestJobsByKeywordCronJob: AppJob = {
   name: 'LinkedIn Jobs Ingestion',

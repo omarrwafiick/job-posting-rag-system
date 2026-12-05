@@ -1,5 +1,5 @@
 export class ConstantsService {
-    public BRIGHTDATA = {
+    public static readonly BRIGHTDATA = {
         LOAD_DATA_TYPES: {
             SCRAPE_PROFILES_BY_URL: 'SCRAPE_PROFILES_BY_URL',
             SCRAPE_COMPANIES_BY_URL: 'SCRAPE_COMPANIES_BY_URL',
@@ -21,11 +21,11 @@ export class ConstantsService {
         URLS:{
             LINKEDIN: 'https://www.linkedin.com',
         }
-    }
-    public FORMAT_TYPES = {
+    } as const;
+    public static readonly FORMAT_TYPES = {
         LINKEDIN: 'linkedin',
-    }
-    public readonly OBJECT_CONTAINER_KEYS = {
+    } as const;
+    public static readonly OBJECT_CONTAINER_KEYS = {
         INGEST_DATA_WORKFLOW_SERVICE: 'INGEST_DATA_WORKFLOW_SERVICE',
         LOAD_DATA_SERVICE: 'LOAD_DATA_SERVICE',
         TEXT_SPLITTER_SERVICE: 'TEXT_SPLITTER_SERVICE',
@@ -35,10 +35,10 @@ export class ConstantsService {
         BRIGHTDATA_SCRAPE_SERVICE: 'BRIGHTDATA_SCRAPE_SERVICE',
         APP_TOKEN_SERVICE: 'APP_TOKEN_SERVICE'
     } as const;
-    public APP_SECURITY_KEY_DETAILS = {
+    public static readonly APP_SECURITY_KEY_DETAILS = {
         algorithm: process.env.JWT_ISSUER||'HS512',
         issuer: process.env.JWT_ISSUER||'default_issuer',
         audience: process.env.JWT_AUDIENCE||'default_audience',
         expiresIn: process.env.JWT_EXPIRES_IN||'1h',
-    }
+    } as const;
 }

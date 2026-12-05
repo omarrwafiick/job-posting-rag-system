@@ -1,21 +1,20 @@
 import { AppTokenService } from "../interfaces/appTokenService.interface";
-import jwt from 'jsonwebtoken';
+import jwt, { SignOptions } from 'jsonwebtoken';
+import { ConstantsService } from "./constants.service";
 
 export class JWTService implements AppTokenService{
     private readonly secret = process.env.JWT_SECRET!;
-    generate(payload: any, details: any): string {
-        const algorithm = details.algorithm;
-        const issuer = details.issuer;
-        const audience = details.audience;
-        const expiresIn = details.expiresAt;
-        if(algorithm && issuer && audience && expiresIn){
-            return jwt.sign(payload, this.secret, {
-                algorithm,
-                issuer,
-                audience,
-                expiresIn,
-            });
-        }
-        throw new Error("Server can't genrate secret currently please try again later");
+    generate(payload: any): string {
+        const constants = ConstantsService.APP_SECURITY_KEY_DETAILS;
+        const algorithm = constants.algorithm;
+        const issuer = constants.issuer;
+        const audience = constants.audience;
+        const expiresIn = constants.expiresIn;
+        return jwt.sign(payload, this.secret, {
+            algorithm: algorithm as SignOptions['algorithm'],
+            issuer,
+            audience,
+            expiresIn: expiresIn as SignOptions['expiresIn'],
+        });
     }
 }   

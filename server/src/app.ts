@@ -20,7 +20,7 @@ import { authRoutes } from './routes/auth.routes';
 export class App {
   public app: FastifyInstance;
   private readonly isProd = process.env.NODE_ENV === 'production';
-  private constants = new ConstantsService();
+  private constants = ConstantsService;
 
   constructor() {
 

@@ -5,7 +5,7 @@ import { ObjectContainer } from "../config/objectContainer";
 import { ConstantsService } from "../services/constants.service";
 import { AppTokenService } from "../interfaces/appTokenService.interface";
 
-const constants = new ConstantsService();
+const constants = ConstantsService;
 
 export class AuthController {
     private readonly appTokenService: AppTokenService = ObjectContainer.getObject(constants.OBJECT_CONTAINER_KEYS.APP_TOKEN_SERVICE);
@@ -13,15 +13,8 @@ export class AuthController {
         request: FastifyRequest,
         reply: FastifyReply
     ): Promise<void> {
-        const constants = new ConstantsService().APP_SECURITY_KEY_DETAILS;
         const randomPayload = crypto.randomUUID();
-        const token = await this.appTokenService.generate(randomPayload, {
-            algorithm: constants.algorithm,
-            issuer: constants.issuer,
-            audience: constants.audience,
-            expiresIn: constants.expiresIn,
-        });
-
+        const token = await this.appTokenService.generate(randomPayload);
         return reply.status(200).send(handleResponse(true, { token }));
     }
 }

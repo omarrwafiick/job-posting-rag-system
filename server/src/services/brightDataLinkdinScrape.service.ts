@@ -28,7 +28,7 @@ interface ScrapeOptions {
 }
 
 export class BrightDataLinkdinScrapeService {
-  private readonly constants = new ConstantsService().BRIGHTDATA;
+  private readonly constants = ConstantsService.BRIGHTDATA;
   private readonly apiKey: string | undefined = process.env.BRIGHTDATA_API_KEY;
   private readonly baseUrl = this.constants.CONFIG.BASE_URL;
 
