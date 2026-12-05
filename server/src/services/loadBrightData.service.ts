@@ -3,7 +3,7 @@ import { BrightDataLinkdinScrapeService } from "./brightDataLinkdinScrape.servic
 import { ConstantsService } from "./constants.service";
 
 export class LoadBrightDataService implements LoadDataServiceInterface {
-  private readonly constants = new ConstantsService().BRIGHTDATA.LOAD_DATA_TYPES;
+  private readonly constants = ConstantsService.BRIGHTDATA.LOAD_DATA_TYPES;
   constructor(private brightDataService: BrightDataLinkdinScrapeService) {
   }
 

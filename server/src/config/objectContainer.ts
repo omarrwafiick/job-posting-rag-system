@@ -9,7 +9,7 @@ import { TextSplitterService } from '../services/textSplitter.service.js';
 import { BrightDataLinkdinScrapeService } from '../services/brightDataLinkdinScrape.service.js';
 import { JWTService } from '../services/jwt.service.js';
 
-const KEYS = new ConstantsService().OBJECT_CONTAINER_KEYS;
+const KEYS = ConstantsService.OBJECT_CONTAINER_KEYS;
 
 export interface ServiceRegistry {
   [KEYS.INGEST_DATA_WORKFLOW_SERVICE]: IngestDataWorkflowService<Document>;
