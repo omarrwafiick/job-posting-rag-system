@@ -5,9 +5,10 @@ import { AuthController } from '../controllers/auth.controller.js';
 export function authRoutes(app: FastifyInstance, prefix: string): void {
   const server = app.withTypeProvider<ZodTypeProvider>();
   const authController = new AuthController();
+  const routePrefix = prefix.replace(/^\/+|\/+$/g, '');
 
   server.post(
-    `/${prefix}/auth`,
+    `/${routePrefix}/auth`,
     authController.generateSecret.bind(authController)
   );
 }
