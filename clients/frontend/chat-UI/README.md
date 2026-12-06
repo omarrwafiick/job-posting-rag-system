@@ -23,3 +23,14 @@ Chat request bodies contain `prompt` and `thread_id`.
 Request status and failure details are logged to the browser console outside production.
 
 Run `npm run build` and `npm run lint` to validate the app.
+
+## Run with Docker
+
+Build the production image with the API base URL:
+
+```sh
+docker build --build-arg VITE_API_URL=http://localhost:3000 -t ai-chat .
+docker run --rm -p 8080:80 ai-chat
+```
+
+Open `http://localhost:8080`. `VITE_API_URL` is embedded into the frontend at build time.
