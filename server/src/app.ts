@@ -88,6 +88,19 @@ export class App {
         message: `Rate limit exceeded. Try again in ${context.after}.`,
       }),
     });
+
+    const securityData = this.constants.APP_SECURITY_KEY_DETAILS;
+
+    if (process.env.JWT_SECRET) {
+      this.app.register(jwt, {
+        secret: process.env.JWT_SECRET,
+        verify: {
+          algorithms: [securityData.algorithm as any],
+          allowedIss: securityData.issuer,
+          allowedAud: securityData.audience,
+        },
+      });
+    }
   }
 
   private initializeRoutes(): void {
@@ -95,32 +108,30 @@ export class App {
       return handleResponse(true, { status: 'ok', timestamp: new Date().toISOString() });
     });
     
-    const apiPrefix = process.env.API_PREFIX || '/api';
-    const apiVersion = process.env.API_VERSION || 'v1';
-    const appURL = `${apiPrefix}/${apiVersion}`;
+    const appURL = `${process.env.API_PREFIX || '/api'}/${process.env.API_VERSION || 'v1'}`;
     
     this.app.register(
-      (publicApp) => {
+      async (publicApp) => {
         authRoutes(publicApp, appURL);
       }
     )
 
-    this.app.register(
-      (protectedApp) => {
-        const securityData = this.constants.APP_SECURITY_KEY_DETAILS;
-        if (process.env.JWT_SECRET) {
-          protectedApp.register(jwt, {
-            secret: process.env.JWT_SECRET!,
-            verify: {
-              algorithms: [securityData.algorithm as any],
-              allowedIss: securityData.issuer,
-              allowedAud: securityData.audience,
-            },
-          });
-        }
-        chatRoutes(protectedApp, appURL);
+    this.app.register(async (protectedApp) => {
+      if (process.env.JWT_SECRET) {
+        protectedApp.addHook('onRequest', async (request, reply) => {
+          try {
+            await request.jwtVerify();
+          } catch (err) {
+            return reply.status(401).send({
+              statusCode: 401,
+              error: 'Unauthorized',
+              message: 'Invalid or missing Bearer token',
+            });
+          }
+        });
       }
-    );
+      chatRoutes(protectedApp, appURL);
+    });
   }
 
   private initializeErrorHandling(): void {
