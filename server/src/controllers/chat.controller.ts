@@ -13,9 +13,7 @@ export class ChatController {
         request: FastifyRequest<{ Body: ChatRequestBody }>,
         reply: FastifyReply
     ): Promise<void> {
-        const query = 'prompt' in request.body
-            ? request.body.prompt
-            : request.body.query;
+        const { query } = request.body;
 
         const response = await this.retrieveGenerateService.execute(query);
 
