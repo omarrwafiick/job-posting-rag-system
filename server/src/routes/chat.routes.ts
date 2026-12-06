@@ -6,9 +6,10 @@ import { ChatRequestSchema } from '../validators/chatRequest.schema.js';
 export function chatRoutes(app: FastifyInstance, prefix: string): void {
   const server = app.withTypeProvider<ZodTypeProvider>();
   const chatController = new ChatController();
+  const routePrefix = prefix.replace(/^\/+|\/+$/g, '');
 
   server.post(
-    `/${prefix}/chat`,
+    `/${routePrefix}/chat`,
     {
       schema: {
         body: ChatRequestSchema,

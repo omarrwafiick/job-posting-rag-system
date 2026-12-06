@@ -108,10 +108,13 @@ export class App {
     });
     
     const appURL = `${process.env.API_PREFIX || '/api'}/${process.env.API_VERSION || 'v1'}`;
+    const appURLs = [...new Set([appURL, '/v1/api'])];
     
     this.app.register(
       async (publicApp) => {
-        authRoutes(publicApp, appURL);
+        for (const prefix of appURLs) {
+          authRoutes(publicApp, prefix);
+        }
       }
     )
 
@@ -130,7 +133,9 @@ export class App {
           }
         });
       }
-      chatRoutes(protectedApp, appURL);
+      for (const prefix of appURLs) {
+        chatRoutes(protectedApp, prefix);
+      }
     });
   }
 
