@@ -1,0 +1,23 @@
+# AI Chat
+
+A responsive React chat interface built with Vite, Tailwind CSS, and Axios.
+
+## Run locally
+
+1. Set `VITE_API_URL` to the API server's base URL (without the `/v1/api` suffix), for example:
+
+   ```env
+   VITE_API_URL=http://localhost:3000
+   ```
+
+2. Install dependencies and start Vite:
+
+   ```sh
+   npm install
+   npm run dev
+   ```
+
+The app requests a JWT from `POST /v1/api/auth` when it opens, then sends chat requests
+to `POST /v1/api/chat` with the token in the `Authorization: Bearer <token>` header.
+Chat request bodies contain `prompt` and `thread_id`.
+Run `npm run build` and `npm run lint` to validate the app.

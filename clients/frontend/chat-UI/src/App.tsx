@@ -1,7 +1,7 @@
-function App() {
-  return <main />
-}
+import ChatPage from './pages/ChatPage'
 
-export default App
+function App() {
+  return <ChatPage />
+}
 
 export default App
