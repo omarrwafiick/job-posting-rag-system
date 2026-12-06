@@ -1,8 +1,8 @@
-import { AppTokenService } from "../interfaces/appTokenService.interface";
+import { AppTokenServiceInterface } from "../interfaces/appTokenService.interface";
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { ConstantsService } from "./constants.service";
 
-export class JWTService implements AppTokenService{
+export class JWTService implements AppTokenServiceInterface{
     private readonly secret = process.env.JWT_SECRET!;
     generate(payload: any): string {
         const constants = ConstantsService.APP_SECURITY_KEY_DETAILS;

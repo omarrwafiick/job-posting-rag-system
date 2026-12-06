@@ -83,11 +83,23 @@ export class App {
       max: 100,
       timeWindow: '1 minute',
       errorResponseBuilder: (_request, context) => ({
-        statusCode: 429,
         error: 'Too Many Requests',
         message: `Rate limit exceeded. Try again in ${context.after}.`,
       }),
     });
+
+    const securityData = this.constants.APP_SECURITY_KEY_DETAILS;
+
+    if (process.env.JWT_SECRET) {
+      this.app.register(jwt, {
+        secret: process.env.JWT_SECRET,
+        verify: {
+          algorithms: [securityData.algorithm as any],
+          allowedIss: securityData.issuer,
+          allowedAud: securityData.audience,
+        },
+      });
+    }
   }
 
   private initializeRoutes(): void {
@@ -95,32 +107,31 @@ export class App {
       return handleResponse(true, { status: 'ok', timestamp: new Date().toISOString() });
     });
     
-    const apiPrefix = process.env.API_PREFIX || '/api';
-    const apiVersion = process.env.API_VERSION || 'v1';
-    const appURL = `${apiPrefix}/${apiVersion}`;
+    const appURL = `${process.env.API_PREFIX || '/api'}/${process.env.API_VERSION || 'v1'}`;
     
     this.app.register(
-      (publicApp) => {
+      async (publicApp) => {
         authRoutes(publicApp, appURL);
       }
     )
 
-    this.app.register(
-      (protectedApp) => {
-        const securityData = this.constants.APP_SECURITY_KEY_DETAILS;
-        if (process.env.JWT_SECRET) {
-          protectedApp.register(jwt, {
-            secret: process.env.JWT_SECRET!,
-            verify: {
-              algorithms: [securityData.algorithm as any],
-              allowedIss: securityData.issuer,
-              allowedAud: securityData.audience,
-            },
-          });
-        }
-        chatRoutes(protectedApp, appURL);
+    this.app.register(async (protectedApp) => {
+      if (process.env.JWT_SECRET) {
+        protectedApp.addHook('onRequest', async (request, reply) => {
+          try {
+            await request.jwtVerify();
+          } catch (err) {
+            return reply.status(401).send(handleResponse(false,
+              {
+                error: 'Unauthorized',
+                message: 'Invalid or missing Bearer token',
+              }
+            ));
+          }
+        });
       }
-    );
+      chatRoutes(protectedApp, appURL);
+    });
   }
 
   private initializeErrorHandling(): void {
@@ -128,25 +139,27 @@ export class App {
       request.log.error(error);
 
       if (error.validation) {
-        return reply.status(400).send({
-          statusCode: 400,
-          error: 'Validation Error',
-          details: error.validation,
-        });
+        return reply.status(400).send(
+          handleResponse(false,
+            {
+              error: 'Validation Error',
+              message: error.validation,
+            }
+          )
+        );
       }
 
       const statusCode = error.statusCode || 500;
 
-      return reply.status(statusCode).send({
-        ...handleResponse(false, {
-          statusCode,
+      return reply.status(statusCode).send(
+        handleResponse(false, {
           error: error.name || 'Internal Server Error',
           message:
             this.isProd && statusCode >= 500
               ? 'An unexpected internal error occurred'
               : error.message || 'Something went wrong',
         }),
-      });
+      );
     });
   }
 
