@@ -14,7 +14,9 @@ export class AuthController {
         reply: FastifyReply
     ): Promise<void> {
         const randomPayload = crypto.randomUUID();
+
         const token = await this.appTokenService.generate(randomPayload);
+        
         return reply.status(200).send(handleResponse(true, { token }));
     }
 }

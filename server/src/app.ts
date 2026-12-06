@@ -83,7 +83,6 @@ export class App {
       max: 100,
       timeWindow: '1 minute',
       errorResponseBuilder: (_request, context) => ({
-        statusCode: 429,
         error: 'Too Many Requests',
         message: `Rate limit exceeded. Try again in ${context.after}.`,
       }),
@@ -122,11 +121,12 @@ export class App {
           try {
             await request.jwtVerify();
           } catch (err) {
-            return reply.status(401).send({
-              statusCode: 401,
-              error: 'Unauthorized',
-              message: 'Invalid or missing Bearer token',
-            });
+            return reply.status(401).send(handleResponse(false,
+              {
+                error: 'Unauthorized',
+                message: 'Invalid or missing Bearer token',
+              }
+            ));
           }
         });
       }
@@ -139,25 +139,27 @@ export class App {
       request.log.error(error);
 
       if (error.validation) {
-        return reply.status(400).send({
-          statusCode: 400,
-          error: 'Validation Error',
-          details: error.validation,
-        });
+        return reply.status(400).send(
+          handleResponse(false,
+            {
+              error: 'Validation Error',
+              message: error.validation,
+            }
+          )
+        );
       }
 
       const statusCode = error.statusCode || 500;
 
-      return reply.status(statusCode).send({
-        ...handleResponse(false, {
-          statusCode,
+      return reply.status(statusCode).send(
+        handleResponse(false, {
           error: error.name || 'Internal Server Error',
           message:
             this.isProd && statusCode >= 500
               ? 'An unexpected internal error occurred'
               : error.message || 'Something went wrong',
         }),
-      });
+      );
     });
   }
 
