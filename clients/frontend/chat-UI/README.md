@@ -20,4 +20,6 @@ A responsive React chat interface built with Vite, Tailwind CSS, and Axios.
 The app requests a JWT from `POST /v1/api/auth` when it opens, then sends chat requests
 to `POST /v1/api/chat` with the token in the `Authorization: Bearer <token>` header.
 Chat request bodies contain `prompt` and `thread_id`.
+Request status and failure details are logged to the browser console outside production.
+
 Run `npm run build` and `npm run lint` to validate the app.
