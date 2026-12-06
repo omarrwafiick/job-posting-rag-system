@@ -18,6 +18,11 @@ interface AuthResponse {
   }
 }
 
+interface ChatResponse {
+  content?: unknown
+  data?: unknown
+}
+
 const { APP_CONFIG } = ConstantsService
 const api = new clientAPI(APP_CONFIG.apiUrl)
 
@@ -31,7 +36,7 @@ function getMessageContent(response: unknown): string {
   }
 
   if (typeof response === 'object' && response !== null) {
-    const result = response as { content?: unknown; data?: unknown }
+    const result = response as ChatResponse
     if (typeof result.content === 'string') {
       return result.content
     }
@@ -68,11 +73,9 @@ function getErrorMessage(error: unknown): string {
 function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
-  const threadId = APP_CONFIG.initialThreadId
   const [isAuthenticating, setIsAuthenticating] = useState(APP_CONFIG.isApiConfigured)
   const [isSending, setIsSending] = useState(false)
   const [authError, setAuthError] = useState('')
-  const [requestError, setRequestError] = useState('')
   const nextMessageId = useRef(0)
   const authStarted = useRef(false)
   const conversationEndRef = useRef<HTMLDivElement>(null)
@@ -115,32 +118,29 @@ function ChatPage() {
     conversationEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [messages, isSending])
 
-  const sendMessage = async (prompt = input) => {
-    const trimmedPrompt = prompt.trim()
-    if (!trimmedPrompt || isSending || isAuthenticating || authError) {
+  const sendMessage = async (message = input) => {
+    const query = message.trim()
+    if (!query || isSending || isAuthenticating || authError) {
       return
     }
 
-    setRequestError('')
     setInput('')
     setIsSending(true)
     setMessages((currentMessages) => [
       ...currentMessages,
-      { id: nextMessageId.current++, role: 'user', content: trimmedPrompt },
+      { id: nextMessageId.current++, role: 'user', content: query },
     ])
 
     try {
       const response = await api.request<unknown>('/chat', {
-        prompt: trimmedPrompt,
-        thread_id: threadId,
+        query,
       })
       const content = getMessageContent(response)
       setMessages((currentMessages) => [
         ...currentMessages,
         { id: nextMessageId.current++, role: 'assistant', content },
       ])
-    } catch (error) {
-      setRequestError(getErrorMessage(error))
+    } catch {
       setMessages((currentMessages) => [
         ...currentMessages,
         {
@@ -188,11 +188,6 @@ function ChatPage() {
                     Try again
                   </button>
                 )}
-              </div>
-            )}
-            {requestError && !authError && (
-              <div className="api-error" role="alert">
-                {requestError}
               </div>
             )}
             <ChatComposer
