@@ -21,13 +21,6 @@ interface AuthResponse {
 const { APP_CONFIG } = ConstantsService
 const api = new clientAPI(APP_CONFIG.apiUrl)
 
-const suggestions = [
-  'Help me understand a complex topic',
-  'Summarize key ideas from an article',
-  'Brainstorm ideas for a new project',
-  'Help me write something from scratch',
-]
-
 function getToken(response: AuthResponse): string | undefined {
   return response.token ?? response.data?.token
 }
@@ -48,14 +41,6 @@ function getMessageContent(response: unknown): string {
   }
 
   throw new Error('The chat API returned an unexpected response.')
-}
-
-function NewChatIcon() {
-  return (
-    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none">
-      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
 }
 
 function getErrorMessage(error: unknown): string {
@@ -83,12 +68,11 @@ function getErrorMessage(error: unknown): string {
 function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
-  const [threadId, setThreadId] = useState<number>(APP_CONFIG.initialThreadId)
+  const threadId = APP_CONFIG.initialThreadId
   const [isAuthenticating, setIsAuthenticating] = useState(APP_CONFIG.isApiConfigured)
   const [isSending, setIsSending] = useState(false)
   const [authError, setAuthError] = useState('')
   const [requestError, setRequestError] = useState('')
-  const [hasConversation, setHasConversation] = useState(false)
   const nextMessageId = useRef(0)
   const authStarted = useRef(false)
   const conversationEndRef = useRef<HTMLDivElement>(null)
@@ -139,7 +123,6 @@ function ChatPage() {
 
     setRequestError('')
     setInput('')
-    setHasConversation(true)
     setIsSending(true)
     setMessages((currentMessages) => [
       ...currentMessages,
@@ -172,41 +155,10 @@ function ChatPage() {
     }
   }
 
-  const startNewChat = () => {
-    setMessages([])
-    setInput('')
-    setHasConversation(false)
-    setRequestError('')
-    setThreadId((currentThreadId) => currentThreadId + 1)
-  }
-
   return (
-    <div className="app-shell flex min-h-screen flex-col">
-      <header className="topbar">
-        <div className="header-actions">
-          <span className="status-indicator" role="status">
-            <span className={`status-dot${isAuthenticating ? ' is-loading' : authError ? ' is-offline' : ''}`} />
-            {isAuthenticating ? 'Connecting' : authError ? 'Offline' : 'Ready'}
-          </span>
-          <button className="new-chat-button" type="button" onClick={startNewChat}>
-            <NewChatIcon />
-            New chat
-          </button>
-        </div>
-      </header>
-
-      <main className="chat-main flex min-h-0 flex-1 flex-col">
-        <section className="conversation mx-auto flex w-full max-w-[790px] flex-1 flex-col" aria-label="Chat conversation">
-          {!hasConversation && (
-            <div className="welcome-block">
-              <p className="eyebrow">A little space to think</p>
-              <h1 className="welcome-title">Where should we begin?</h1>
-              <p className="welcome-description">
-                Ask a question, explore an idea, or bring a challenge you&apos;re working through.
-              </p>
-            </div>
-          )}
-
+    <div className="app-shell">
+      <main className="chat-panel">
+        <section className="conversation" aria-label="Chat conversation">
           <div className="message-list" aria-live="polite">
             {messages.map((message) => (
               <ChatMessage key={message.id} role={message.role} isError={message.isError}>
@@ -224,22 +176,6 @@ function ChatPage() {
             )}
             <div ref={conversationEndRef} />
           </div>
-
-          {!hasConversation && (
-            <div className="suggestions" aria-label="Suggested prompts">
-              {suggestions.map((suggestion) => (
-                <button
-                  className="suggestion-button"
-                  key={suggestion}
-                  type="button"
-                  disabled={isAuthenticating || Boolean(authError)}
-                  onClick={() => void sendMessage(suggestion)}
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          )}
         </section>
 
         <footer className="composer-area">
@@ -265,12 +201,8 @@ function ChatPage() {
               onSubmit={() => void sendMessage()}
               disabled={isAuthenticating || Boolean(authError)}
               isLoading={isSending}
-              placeholder={isAuthenticating ? 'Connecting to the chat service...' : 'Ask anything...'}
+              placeholder="Type your message..."
             />
-            <p className="composer-hint">
-              Press <kbd>Enter</kbd> to send <span aria-hidden="true">·</span> <kbd>Shift</kbd> +{' '}
-              <kbd>Enter</kbd> for a new line
-            </p>
           </div>
         </footer>
       </main>
