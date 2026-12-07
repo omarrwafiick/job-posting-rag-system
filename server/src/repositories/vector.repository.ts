@@ -1,6 +1,6 @@
 import { cosineDistance, desc, gt, sql } from 'drizzle-orm';
 import { Document } from '@langchain/core/documents';
-import { db } from '../config/db.js';
+import { db } from '../config/database/db.js';
 import { documentChunks } from '../models/schema.js';
 import { VectorRepositoryInterface } from '../interfaces/vectorRepository.interface.js';
 

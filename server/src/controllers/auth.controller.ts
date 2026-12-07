@@ -1,7 +1,7 @@
 import { FastifyRequest } from "fastify";
 import { FastifyReply } from "fastify/types/reply";
 import { handleResponse } from "../utils/response.util";
-import { ObjectContainer } from "../config/objectContainer";
+import { ObjectContainer } from "../config/runtime/objectContainer";
 import { ConstantsService } from "../services/constants.service";
 import { AppTokenServiceInterface } from "../interfaces/appTokenService.interface";
 

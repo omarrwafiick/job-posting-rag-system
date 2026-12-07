@@ -1,4 +1,4 @@
-import agent from "../config/agent";
+import agent from "../config/agent/agent";
 import { logger } from "../utils/logger.util";
 
 export class RetrieveGenerateService{

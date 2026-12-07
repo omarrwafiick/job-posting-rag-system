@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { database } from '../config/db.js';
+import { database } from '../config/database/db.js';
 import { logger } from './logger.util.js';
 
 export async function runWithPgLock(

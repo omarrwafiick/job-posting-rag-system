@@ -1,13 +1,13 @@
 import { Document } from '@langchain/core/documents';
-import { VectorRepository } from '../repositories/vector.repository.js';
-import { ConstantsService } from '../services/constants.service.js';
-import { EmbeddingService } from '../services/embedding.service.js';
-import { ExtractBrightDataTextService } from '../services/extractBrightDataText.service.js';
-import { IngestDataWorkflowService } from '../services/ingestDataWorkflow.service.js';
-import { LoadBrightDataService } from '../services/loadBrightData.service.js';
-import { TextSplitterService } from '../services/textSplitter.service.js';
-import { BrightDataLinkdinScrapeService } from '../services/brightDataLinkdinScrape.service.js';
-import { JWTService } from '../services/jwt.service.js';
+import { VectorRepository } from '../../repositories/vector.repository.js';
+import { ConstantsService } from '../../services/constants.service.js';
+import { EmbeddingService } from '../../services/embedding.service.js';
+import { ExtractBrightDataTextService } from '../../services/extractBrightDataText.service.js';
+import { IngestDataWorkflowService } from '../../services/ingestDataWorkflow.service.js';
+import { LoadBrightDataService } from '../../services/loadBrightData.service.js';
+import { TextSplitterService } from '../../services/textSplitter.service.js';
+import { BrightDataLinkdinScrapeService } from '../../services/brightDataLinkdinScrape.service.js';
+import { JWTService } from '../../services/jwt.service.js';
 
 const KEYS = ConstantsService.OBJECT_CONTAINER_KEYS;
 

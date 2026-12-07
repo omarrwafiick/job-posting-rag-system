@@ -1,6 +1,6 @@
 import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import { logger } from '../utils/logger.util';
+import { logger } from '../../utils/logger.util';
 
 export class Database {
   private static instance: Database;
