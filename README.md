@@ -1,6 +1,6 @@
-# Knowledge Assistant — Retrieval-Augmented Generation (RAG) — API Server
+# Job Postings Knowledge Assistant — Retrieval-Augmented Generation (RAG) — API Server
 
-A Node.js API server for a React client that answers questions about LinkedIn profiles, companies, jobs, and posts. It retrieves relevant records from a PostgreSQL/pgvector knowledge base and uses a LangGraph agent to produce responses. Scheduled ingestion jobs collect and index new records through Bright Data.
+A Node.js API server for a React client that answers questions about online Job posts. It retrieves relevant records from a PostgreSQL/pgvector knowledge base and uses a LangGraph agent to produce responses. Scheduled ingestion jobs collect and index new records through Bright Data.
 
 ## Architecture
 
