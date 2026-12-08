@@ -119,7 +119,7 @@ export class App {
       });
     }else{
       logger.error("Secret was not provided to run the app security");
-      this.exitApp();
+      return this.exitApp();
     }
 
     this.app.register(cookie);

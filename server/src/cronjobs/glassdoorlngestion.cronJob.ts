@@ -11,8 +11,8 @@ export const IngestCompaniesReviewsCronJob: AppJob = {
   task: () =>
     runWithPgLock(1005, 'Glassdoor Companies Reviews Ingestion', async () => {
       await ObjectContainer.getObject(
-        constants.OBJECT_CONTAINER_KEYS.INGEST_GLASSDOOR_DATA_WORKFLOW_SERVICE
-      ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.GLASSDOOR.COMPANIES_REVIEW, [
+        constants.OBJECT_CONTAINER_KEYS.GLASSDOOR.SCRAPE_COMPANY_REVIEWS_STRATEGY
+      ).execute([
         constants.BRIGHTDATA.GLASSDOOR_DETAILS.INGEST_DATA,
       ]);
     }),

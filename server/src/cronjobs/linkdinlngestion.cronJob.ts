@@ -11,8 +11,8 @@ export const IngestJobsByKeywordCronJob: AppJob = {
   task: () =>
     runWithPgLock(1001, 'LinkedIn Jobs Ingestion', async () => {
       await ObjectContainer.getObject(
-        constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
-      ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.DISCOVER_JOBS_BY_KEYWORD, [
+        constants.OBJECT_CONTAINER_KEYS.LINKDIN.SCRAPE_JOBS_BY_KEYWORD_STRATEGY
+      ).execute([
         ...constants.BRIGHTDATA.LINKDIN_DEATAILS.JOB_SEARCH
       ]);
     }),
@@ -24,8 +24,8 @@ export const IngestProfilesByNameCronJob: AppJob = {
   task: () =>
     runWithPgLock(1002, 'LinkedIn Profiles By Name Ingestion', async () => {
       await ObjectContainer.getObject(
-        constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
-      ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.SCRAPE_PROFILES_BY_NAME, [
+        constants.OBJECT_CONTAINER_KEYS.LINKDIN.SCRAPE_PROFILES_BY_URL_STRATEGY
+      ).execute([
         ...constants.BRIGHTDATA.LINKDIN_DEATAILS.PROFILE_NAMES,
       ]);
     }),
@@ -37,8 +37,8 @@ export const IngestCompaniesByUrlCronJob: AppJob = {
   task: () =>
     runWithPgLock(1003, 'LinkedIn Companies Ingestion', async () => {
       await ObjectContainer.getObject(
-        constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
-      ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.SCRAPE_COMPANIES_BY_URL, [
+        constants.OBJECT_CONTAINER_KEYS.LINKDIN.SCRAPE_COMPANIES_BY_URL_STRATEGY
+      ).execute([
         ...constants.BRIGHTDATA.LINKDIN_DEATAILS.COMPANY_URLS,
       ]);
     }),
@@ -50,8 +50,8 @@ export const IngestPostsByCompanyUrlCronJob: AppJob = {
   task: () =>
     runWithPgLock(1004, 'LinkedIn Posts Ingestion', async () => {
       await ObjectContainer.getObject(
-        constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
-      ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.DISCOVER_POSTS_BY_COMPANY_URL, [
+        constants.OBJECT_CONTAINER_KEYS.LINKDIN.SCRAPE_POSTS_BY_COMPANY_STRATEGY
+      ).execute([
         ...constants.BRIGHTDATA.LINKDIN_DEATAILS.COMPANY_URLS,
       ]);
     }),
@@ -63,8 +63,8 @@ export const IngestProfilesByUrlCronJob: AppJob = {
   task: () =>
     runWithPgLock(1005, 'LinkedIn Profiles By URL Ingestion', async () => {
       await ObjectContainer.getObject(
-        constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
-      ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.SCRAPE_PROFILES_BY_URL, [
+        constants.OBJECT_CONTAINER_KEYS.LINKDIN.SCRAPE_PROFILES_BY_URL_STRATEGY
+      ).execute([
         ...constants.BRIGHTDATA.LINKDIN_DEATAILS.PROFILE_URLS,
       ]);
     }),
