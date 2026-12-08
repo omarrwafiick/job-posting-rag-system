@@ -2,7 +2,7 @@ import { LoadDataServiceInterface } from "../../interfaces/loadData.interface";
 import { ConstantsService } from "../constants.service";
 import { LinkdinScrapeService } from "./linkdinScrape.service";
 
-export class LinkdinDataService implements LoadDataServiceInterface {
+export class LinkdinFactoryService implements LoadDataServiceInterface {
   private readonly constants = ConstantsService.BRIGHTDATA.LOAD_DATA_TYPES;
   constructor(private linkdinScrapeService: LinkdinScrapeService) {
   }

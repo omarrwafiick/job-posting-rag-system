@@ -4,20 +4,20 @@ import { ConstantsService } from '../../services/constants.service.js';
 import { EmbeddingService } from '../../services/embedding.service.js';
 import { ExtractBrightDataTextService } from '../../services/extractBrightDataText.service.js';
 import { IngestDataWorkflowService } from '../../services/ingestDataWorkflow.service.js';
-import { LinkdinDataService } from '../../services/linkdin/linkdinData.service.js';
+import { LinkdinFactoryService } from '../../services/linkdin/linkdinFactory.service.js';
 import { TextSplitterService } from '../../services/textSplitter.service.js';
 import { LinkdinScrapeService } from '../../services/linkdin/linkdinScrape.service.js';
 import { JWTService } from '../../services/jwt.service.js';
 import { GlassdoorScrapeService } from '../../services/glassdoor/glassdoorScrape.service.js';
-import { GlassdoorDataService } from '../../services/glassdoor/glassdoorData.service.js';
+import { GlassdoorFactoryService } from '../../services/glassdoor/glassdoorFactory.service.js';
 
 const KEYS = ConstantsService.OBJECT_CONTAINER_KEYS;
 
 export interface ServiceRegistry {
   [KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE]: IngestDataWorkflowService<Document>;
   [KEYS.INGEST_GLASSDOOR_DATA_WORKFLOW_SERVICE]: IngestDataWorkflowService<Document>;
-  [KEYS.LOAD_LINKDIN_DATA_SERVICE]: LinkdinDataService;
-  [KEYS.LOAD_GLASSDOOR_DATA_SERVICE]: GlassdoorDataService;
+  [KEYS.LOAD_LINKDIN_DATA_SERVICE]: LinkdinFactoryService;
+  [KEYS.LOAD_GLASSDOOR_DATA_SERVICE]: GlassdoorFactoryService;
   [KEYS.TEXT_SPLITTER_SERVICE]: TextSplitterService;
   [KEYS.EXTRACT_TEXT_SERVICE]: ExtractBrightDataTextService;
   [KEYS.EMBEDDING_SERVICE]: EmbeddingService;
@@ -63,12 +63,12 @@ export class ObjectContainer {
         ) as ServiceRegistry[K];
 
       case KEYS.LOAD_LINKDIN_DATA_SERVICE:
-        return new LinkdinDataService(
+        return new LinkdinFactoryService(
             this.getObject(KEYS.BRIGHTDATA_LINKDIN_SCRAPE_SERVICE)
         ) as ServiceRegistry[K];
 
       case KEYS.LOAD_GLASSDOOR_DATA_SERVICE:
-        return new GlassdoorDataService(
+        return new GlassdoorFactoryService(
             this.getObject(KEYS.BRIGHTDATA_GLASSDOOR_SCRAPE_SERVICE)
         ) as ServiceRegistry[K];
 

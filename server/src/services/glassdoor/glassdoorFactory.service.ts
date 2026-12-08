@@ -2,7 +2,7 @@ import { LoadDataServiceInterface } from "../../interfaces/loadData.interface";
 import { ConstantsService } from "../constants.service";
 import { GlassdoorScrapeService } from "./glassdoorScrape.service";
 
-export class GlassdoorDataService implements LoadDataServiceInterface {
+export class GlassdoorFactoryService implements LoadDataServiceInterface {
   private readonly constants = ConstantsService.BRIGHTDATA.LOAD_DATA_TYPES;
   constructor(private glassdoorScrapeService: GlassdoorScrapeService) {
   }
