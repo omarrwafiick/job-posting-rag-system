@@ -1,6 +1,6 @@
 import { OpenAIEmbeddings } from '@langchain/openai';
 import { Document } from '@langchain/core/documents';
-import { embeddingModel } from '../config/models';
+import { embeddingModel } from '../config/agent/models';
 import { EmbeddingServiceInterface } from '../interfaces/embedding.interface';
 
 export class EmbeddingService implements EmbeddingServiceInterface<Document> {

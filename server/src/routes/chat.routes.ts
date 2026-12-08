@@ -3,7 +3,7 @@ import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { ChatController } from '../controllers/chat.controller';
 import { ChatRequestSchema } from '../validators/chatRequest.schema';
 
-export function chatRoutes(app: FastifyInstance, prefix: string): void {
+export async function chatRoutes(app: FastifyInstance, prefix: string): Promise<void> {
   const server = app.withTypeProvider<ZodTypeProvider>();
   const chatController = new ChatController();
   const routePrefix = prefix.replace(/^\/+|\/+$/g, '');
@@ -15,6 +15,6 @@ export function chatRoutes(app: FastifyInstance, prefix: string): void {
         body: ChatRequestSchema,
       },
     },
-    chatController.retreiveChatResponse.bind(chatController)
+    await chatController.retreiveChatResponse.bind(chatController)
   );
 }

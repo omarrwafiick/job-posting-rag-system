@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { App } from './app.js';
-import { database } from './config/db.js';
+import { database } from './config/database/db.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';

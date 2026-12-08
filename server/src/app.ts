@@ -111,7 +111,7 @@ export class App {
     
     this.app.register(
       async (publicApp) => {
-        authRoutes(publicApp, appURL);
+        await authRoutes(publicApp, appURL);
       }
     )
 
@@ -130,7 +130,7 @@ export class App {
           }
         });
       }
-      chatRoutes(protectedApp, appURL);
+      await chatRoutes(protectedApp, appURL);
     });
   }
 
