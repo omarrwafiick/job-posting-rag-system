@@ -8,7 +8,7 @@ import {
   ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import { CronJobsScheduler } from './cronjobs';
-import { IngestionCronJob } from './cronjobs/ingestion.cronJob';
+import { linkdinIngestionCronJob } from './cronjobs/linkdinlngestion.cronJob';
 import { chatRoutes } from './routes/chat.routes.js';
 import { handleResponse } from './utils/response.util';
 import rateLimit from '@fastify/rate-limit';
@@ -16,6 +16,7 @@ import underPressure from '@fastify/under-pressure';
 import jwt from '@fastify/jwt'
 import { ConstantsService } from './services/constants.service';
 import { authRoutes } from './routes/auth.routes';
+import { glassdoorIngestionCronJob } from './cronjobs/glassdoorlngestion.cronJob';
 
 export class App {
   public app: FastifyInstance;
@@ -164,7 +165,7 @@ export class App {
   }
 
   private initializeCronJobsScheduler(): void {
-    const cronJobsScheduler = new CronJobsScheduler([...IngestionCronJob]);
+    const cronJobsScheduler = new CronJobsScheduler([...linkdinIngestionCronJob, ...glassdoorIngestionCronJob]);
     cronJobsScheduler.start();
   }
 

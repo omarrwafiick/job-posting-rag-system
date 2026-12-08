@@ -1,4 +1,4 @@
-import { ConstantsService } from "./constants.service";
+import { BrightDataScrapeService } from "../brightDataScrape.service";
 
 export interface UrlInput {
   url: string;
@@ -19,69 +19,14 @@ export interface PersonSearchInput {
   last_name: string;
 }
 
-interface ScrapeOptions {
-  datasetId: string;
-  input: unknown[];
-  limitPerInput?: number | null;
-  type?: string;
-  discoverBy?: string;
-}
-
-export class BrightDataLinkdinScrapeService {
-  private readonly constants = ConstantsService.BRIGHTDATA;
-  private readonly apiKey: string | undefined = process.env.BRIGHTDATA_API_KEY;
-  private readonly baseUrl = this.constants.CONFIG.BASE_URL;
-
+export class LinkdinScrapeService extends BrightDataScrapeService {
   private readonly datasets = {
-    profilesByUrl: this.constants.DATASET_IDS.PROFILES_BY_URL,
-    companiesByUrl: this.constants.DATASET_IDS.COMPANIES_BY_URL,
-    jobsByKeyword: this.constants.DATASET_IDS.JOBS_BY_KEYWORD,
-    postsByCompanyUrl: this.constants.DATASET_IDS.POSTS_BY_COMPANY_URL,
-    profilesByName: this.constants.DATASET_IDS.PROFILES_BY_NAME,
+    profilesByUrl: this.constants.DATASET_IDS.LINKDIN.PROFILES_BY_URL,
+    companiesByUrl: this.constants.DATASET_IDS.LINKDIN.COMPANIES_BY_URL,
+    jobsByKeyword: this.constants.DATASET_IDS.LINKDIN.JOBS_BY_KEYWORD,
+    postsByCompanyUrl: this.constants.DATASET_IDS.LINKDIN.POSTS_BY_COMPANY_URL,
+    profilesByName: this.constants.DATASET_IDS.LINKDIN.PROFILES_BY_NAME,
   } as const;
-
-  constructor() {
-    if (!this.apiKey) {
-      throw new Error('BRIGHTDATA_API_KEY is missing in environment variables');
-    }
-  }
-
-  private async executeScrape<T = Record<string, unknown>>(
-    options: ScrapeOptions
-  ): Promise<T[]> {
-    const queryParams = new URLSearchParams({
-      dataset_id: options.datasetId,
-      notify: 'false',
-      include_errors: 'true',
-    });
-
-    if (options.type) {
-      queryParams.set('type', options.type);
-    }
-    if (options.discoverBy) {
-      queryParams.set('discover_by', options.discoverBy);
-    }
-
-    const response = await fetch(`${this.baseUrl}?${queryParams.toString()}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        input: options.input,
-        limit_per_input: options.limitPerInput ?? 20,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Bright Data API error (${response.status}): ${errorText}`);
-    }
-
-    const data = await response.json();
-    return Array.isArray(data) ? data : [data];
-  }
 
   public async scrapeProfilesByUrl(
     urls: string[],
@@ -155,5 +100,14 @@ export class BrightDataLinkdinScrapeService {
       input: formattedInput,
       limitPerInput,
     });
+  }
+  
+  protected optionsFilter(options: any, queryParams: URLSearchParams): void {
+    if (options.type) {
+      queryParams.set('type', options.type);
+    }
+    if (options.discoverBy) {
+      queryParams.set('discover_by', options.discoverBy);
+    }
   }
 }

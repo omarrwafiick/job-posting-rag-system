@@ -11,15 +11,48 @@ export class VectorRepository implements VectorRepositoryInterface<Document> {
   ): Promise<void> {
     if (documents.length === 0) return;
 
-    const rows = documents.map((doc, index) => ({
-      content: doc.pageContent,
-      metadata: doc.metadata,
-      embedding: embeddings[index],
-    }));
+    if (documents.length !== embeddings.length) {
+      throw new Error('Documents and embeddings count mismatch');
+    }
 
-    await db.insert(documentChunks).values(rows);
+    const chunkCounters = new Map<string, number>();
+
+    const rows = documents.map((doc, index) => {
+      const sourceId = doc.metadata.sourceId ?? doc.metadata.sourceUrl;
+
+      if (!sourceId) {
+        throw new Error('Document must contain sourceId or sourceUrl');
+      }
+
+      const chunkIndex = chunkCounters.get(sourceId) ?? 0;
+      chunkCounters.set(sourceId, chunkIndex + 1);
+
+      return {
+        content: doc.pageContent,
+        metadata: doc.metadata,
+        embedding: embeddings[index],
+        sourceId,
+        chunkIndex,
+      };
+    });
+
+    await db
+      .insert(documentChunks)
+      .values(rows)
+      .onConflictDoUpdate({
+        target: [
+          documentChunks.sourceId,
+          documentChunks.chunkIndex,
+        ],
+        set: {
+          content: sql`excluded.content`,
+          metadata: sql`excluded.metadata`,
+          embedding: sql`excluded.embedding`,
+          updatedAt: new Date(),
+        },
+      });
   }
- 
+
   public async similaritySearch(
     queryEmbedding: number[],
     limit = 5,
