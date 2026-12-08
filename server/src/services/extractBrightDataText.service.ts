@@ -8,7 +8,6 @@ export class ExtractBrightDataTextService implements ExtractTextServiceInterface
     
     public extractMetadata(
         item: Record<string, any>,
-        workflowType: string
     ): Record<string, unknown> {
         const sourceUrl =
             item.url ||
@@ -19,7 +18,6 @@ export class ExtractBrightDataTextService implements ExtractTextServiceInterface
         return {
             sourceId: sourceUrl ?? null,
             sourceUrl: sourceUrl ?? null,
-            workflowType,
             entityName:
             item.name || item.job_title || item.company_name || 'unknown',
             scrapedAt: new Date().toISOString(),

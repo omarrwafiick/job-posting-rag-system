@@ -3,6 +3,7 @@ import { ConstantsService } from "./constants.service";
 
 export abstract class BrightDataScrapeService {
   protected readonly constants = ConstantsService.BRIGHTDATA;
+  protected readonly dataSizeLimiter = 20;
   private readonly apiKey: string | undefined = process.env.BRIGHTDATA_API_KEY;
   private readonly baseUrl = this.constants.CONFIG.BASE_URL;
 
@@ -68,5 +69,12 @@ export abstract class BrightDataScrapeService {
     };
   }
 
-  protected abstract optionsFilter(options: any, queryParams: URLSearchParams): void;
+  private optionsFilter(options: any, queryParams: URLSearchParams): void{
+    if (options.type) {
+      queryParams.set('type', options.type);
+    }
+    if (options.discoverBy) {
+      queryParams.set('discover_by', options.discoverBy);
+    }
+  }
 }

@@ -1,4 +1,4 @@
 export interface ExtractTextServiceInterface {
     extractText(record: any): string;
-    extractMetadata(record: any, workflowType: string): Record<string, unknown>;
+    extractMetadata(record: any): Record<string, unknown>;
 }

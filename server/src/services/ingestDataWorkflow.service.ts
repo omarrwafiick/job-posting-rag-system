@@ -16,7 +16,6 @@ export class IngestDataWorkflowService<T> {
 
   /**
    * Executes the data ingestion workflow.
-    * @param workflowType - The type of workflow to execute.
     * @param input - The input data for the workflow.
     * @returns An object containing the number of scraped records and inserted chunks.
     * @throws Will throw an error if any step in the workflow fails.
@@ -28,13 +27,11 @@ export class IngestDataWorkflowService<T> {
     * - VectorRepositoryInterface: Responsible for saving document chunks and their embeddings to a vector database.`
    */
     public async execute(
-      workflowType: string,
       input: any[],
     ): Promise<{ scrapedRecords: number; insertedChunks: number }> {
-      logger.info(`Starting data ingestion workflow for type: ${workflowType}`, { inputCount: input.length });
+      logger.info(`Starting data ingestion workflow`, { inputCount: input.length });
      
       const scrapeResult = await this.scrapeService.execute<Record<string, unknown>>(
-        workflowType,
         input,
       );
 
@@ -55,28 +52,28 @@ export class IngestDataWorkflowService<T> {
       const validRecords = rawData.filter((item: any) => item && !item.error);
 
       if (validRecords.length === 0) {
-        logger.warn(`No valid records found for workflow type: ${workflowType}`, { rawData });
+        logger.warn(`No valid records found for workflow type`, { rawData });
         return { scrapedRecords: 0, insertedChunks: 0 };
       }
 
-      logger.info(`Valid records found: ${validRecords.length} for workflow type: ${workflowType}`);
+      logger.info(`Valid records found: ${validRecords.length} for workflow type`);
       
       const texts = validRecords.map((item) => 
         this.extractTextService.extractText(item)
       );
       
       const metadatas = validRecords.map((item) =>
-        this.extractTextService.extractMetadata(item, workflowType)
+        this.extractTextService.extractMetadata(item)
       );
 
-      logger.info(`Extracted texts and metadata for workflow type: ${workflowType}`, { textsCount: texts.length, metadatasCount: metadatas.length });
+      logger.info(`Extracted texts and metadata for workflow type`, { textsCount: texts.length, metadatasCount: metadatas.length });
      
       const chunks = await this.textSplitterService.createDocumentsFromTexts(
         texts,
         metadatas
       );
   
-      logger.info(`Created document chunks for workflow type: ${workflowType}`, { chunksCount: chunks.length });
+      logger.info(`Created document chunks for workflow type`, { chunksCount: chunks.length });
       
       logger.info('Starting embedding generation');
 
