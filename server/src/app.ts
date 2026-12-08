@@ -18,6 +18,11 @@ import { ConstantsService } from './services/constants.service';
 import { authRoutes } from './routes/auth.routes';
 import { glassdoorIngestionCronJob } from './cronjobs/glassdoorlngestion.cronJob';
 
+const trustedProxyIps = process.env.TRUSTED_PROXY_IPS
+  ?.split(',')
+  .map((ip) => ip.trim())
+  .filter(Boolean);
+
 export class App {
   public app: FastifyInstance;
   private readonly isProd = process.env.NODE_ENV === 'production';
@@ -26,7 +31,7 @@ export class App {
   constructor() {
 
     this.app = Fastify({
-      trustProxy: this.isProd,
+      trustProxy: trustedProxyIps?.length ? trustedProxyIps : false,
       bodyLimit: 1048576,
       logger: {
         level: process.env.LOG_LEVEL || 'info',
@@ -95,7 +100,7 @@ export class App {
       this.app.register(jwt, {
         secret: process.env.JWT_SECRET,
         verify: {
-          algorithms: [securityData.algorithm as any],
+          algorithms: [securityData.algorithm],
           allowedIss: securityData.issuer,
           allowedAud: securityData.audience,
         },

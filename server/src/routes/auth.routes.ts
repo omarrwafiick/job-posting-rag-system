@@ -9,6 +9,14 @@ export async function authRoutes(app: FastifyInstance, prefix: string): Promise<
 
   server.post(
     `/${routePrefix}/auth`,
+    {
+      config: {
+        rateLimit: {
+          max: 5,
+          timeWindow: '1 minute',
+        },
+      },
+    },
     await authController.generateSecret.bind(authController)
   );
 }

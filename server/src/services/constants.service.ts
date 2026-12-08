@@ -1,3 +1,17 @@
+type JwtAlgorithm = 'HS256' | 'HS384' | 'HS512';
+
+function getJwtAlgorithm(value: string | undefined): JwtAlgorithm {
+    const algorithm = value || 'HS512';
+    switch (algorithm) {
+        case 'HS256':
+        case 'HS384':
+        case 'HS512':
+            return algorithm;
+        default:
+            throw new Error('JWT_ALGORITHM must be HS256, HS384, or HS512');
+    }
+}
+
 export class ConstantsService {
     public static readonly BRIGHTDATA = {
         LOAD_DATA_TYPES: {
@@ -89,7 +103,7 @@ export class ConstantsService {
         APP_TOKEN_SERVICE: 'APP_TOKEN_SERVICE',
     } as const;
     public static readonly APP_SECURITY_KEY_DETAILS = {
-        algorithm: process.env.JWT_ISSUER||'HS512',
+        algorithm: getJwtAlgorithm(process.env.JWT_ALGORITHM),
         issuer: process.env.JWT_ISSUER||'default_issuer',
         audience: process.env.JWT_AUDIENCE||'default_audience',
         expiresIn: process.env.JWT_EXPIRES_IN||'1h',

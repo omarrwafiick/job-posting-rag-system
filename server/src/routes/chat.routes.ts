@@ -14,6 +14,12 @@ export async function chatRoutes(app: FastifyInstance, prefix: string): Promise<
       schema: {
         body: ChatRequestSchema,
       },
+      config: {
+        rateLimit: {
+          max: 20,
+          timeWindow: '1 minute',
+        },
+      },
     },
     await chatController.retreiveChatResponse.bind(chatController)
   );
