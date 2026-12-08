@@ -11,7 +11,7 @@ export class GlassdoorScrapeService extends BrightDataScrapeService {
     companiesReviews: this.constants.DATASET_IDS.GLASSDOOR.GLASSDOOR_COMPANY_REVIEWS,
   } as const;
 
-  public async scrapeCompaniesReviews(
+  public async scrapeCompaniesReviews<T>(
     companies: CompanyReviewInput[],
     limitPerInput: number = 20
   ) {
@@ -20,7 +20,7 @@ export class GlassdoorScrapeService extends BrightDataScrapeService {
       days: company.days ?? 10,
     }));
 
-    return this.executeScrape({
+    return this.executeScrape<T>({
       datasetId: this.datasets.companiesReviews,
       input: formattedInput,
       limitPerInput,

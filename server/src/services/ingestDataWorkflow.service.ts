@@ -1,4 +1,4 @@
-import { LoadDataServiceInterface } from '../interfaces/loadData.interface.js';
+import { ScrapeServiceInterface } from '../interfaces/scrapeService.interface.js';
 import { TextSplitterServiceInterface } from '../interfaces/textSplitter.interface.js';
 import { ExtractTextServiceInterface } from '../interfaces/extractText.interface.js';
 import { EmbeddingServiceInterface } from '../interfaces/embedding.interface.js';
@@ -7,7 +7,7 @@ import { logger } from '../utils/logger.util.js';
 
 export class IngestDataWorkflowService<T> {
   constructor(
-    private loadDataService: LoadDataServiceInterface,
+    private scrapeService: ScrapeServiceInterface,
     private textSplitterService: TextSplitterServiceInterface<T>,
     private extractTextService: ExtractTextServiceInterface,
     private embeddingService: EmbeddingServiceInterface<T>,
@@ -21,7 +21,7 @@ export class IngestDataWorkflowService<T> {
     * @returns An object containing the number of scraped records and inserted chunks.
     * @throws Will throw an error if any step in the workflow fails.
     * @dependencies This method depends on the following services:
-    * - LoadDataServiceInterface: Responsible for loading raw data based on the workflow type.
+    * - ScrapeServiceInterface: Responsible for loading raw data based on the workflow type.
     * - TextSplitterServiceInterface: Responsible for splitting extracted text into manageable chunks.
     * - ExtractTextServiceInterface: Responsible for extracting text and metadata from raw records.
     * - EmbeddingServiceInterface: Responsible for generating embeddings for document chunks.
@@ -32,10 +32,25 @@ export class IngestDataWorkflowService<T> {
       input: any[],
     ): Promise<{ scrapedRecords: number; insertedChunks: number }> {
       logger.info(`Starting data ingestion workflow for type: ${workflowType}`, { inputCount: input.length });
-      const rawData = await this.loadDataService.execute(
+     
+      const scrapeResult = await this.scrapeService.execute<Record<string, unknown>>(
         workflowType,
         input,
       );
+
+      if (scrapeResult.status === 'pending') {
+        logger.info(
+          'Scraping is still processing. Will retry later.',
+          { snapshotId: scrapeResult.snapshotId||0 }
+        );
+
+        return {
+          scrapedRecords: 0,
+          insertedChunks: 0
+        };
+      }
+
+      const rawData = scrapeResult.data;
 
       const validRecords = rawData.filter((item: any) => item && !item.error);
 
@@ -63,19 +78,28 @@ export class IngestDataWorkflowService<T> {
   
       logger.info(`Created document chunks for workflow type: ${workflowType}`, { chunksCount: chunks.length });
       
+      logger.info('Starting embedding generation');
+
+      const embeddingStart = Date.now();
+
       const vectors = await this.embeddingService.embedDocuments(chunks);
   
-      logger.info(`Generated embeddings for document chunks for workflow type: ${workflowType}`, { vectorsCount: vectors.length });
-      
-      logger.info(`Saving document chunks and embeddings for workflow type: ${workflowType}`);
-      
+      logger.info('Embedding generation completed',{
+        vectorsCount: vectors.length,
+        durationMs: Date.now() - embeddingStart,
+      });
+
+      const saveStart = Date.now();
+
       await this.vectorRepository.saveDocuments(chunks, vectors);
 
-      logger.info(`Data ingestion workflow completed for type: ${workflowType}`, { scrapedRecords: validRecords.length, insertedChunks: chunks.length });
+      logger.info('Documents saved successfully',{
+        durationMs: Date.now() - saveStart,
+      }, );
       
       return {
-          scrapedRecords: validRecords.length,
-          insertedChunks: chunks.length,
+        scrapedRecords: validRecords.length,
+        insertedChunks: chunks.length,
       };
     }
 }

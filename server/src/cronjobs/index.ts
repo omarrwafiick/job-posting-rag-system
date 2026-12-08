@@ -17,7 +17,7 @@ export class CronJobsScheduler {
     public start(): void {
         for (const job of this.jobs) {
             cron.schedule(job.schedule, async () => {
-            logger.info('⏳ Starting scheduled LinkedIn ingestion...');
+            logger.info('Starting scheduled ingestion...');
             try {
                 await job.task();
                 logger.info(`Scheduled job complete`);

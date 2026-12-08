@@ -75,9 +75,20 @@ export class ConstantsService {
                 { first_name: 'Guido', last_name: 'van Rossum' },
                 { first_name: 'Ryan', last_name: 'Dahl' },
             ],
-            JOB_SEARCH: {
-                DEFAULT: { location: 'New York', keyword: 'AI Engineer', time_range: 'Past 24 hours' },
-            },
+            JOB_SEARCH: [
+                {
+                    location: 'Cairo',
+                    keyword: 'Node.js Developer',
+                    country: 'Egypt',
+                    time_range: 'Past 24 hours',
+                },
+                {
+                    location: 'Remote',
+                    keyword: 'Full Stack Developer',
+                    country: 'Worldwide',
+                    time_range: 'Past 24 hours',
+                },
+            ],
         },
         GLASSDOOR_DETAILS: {
             INGEST_DATA: {

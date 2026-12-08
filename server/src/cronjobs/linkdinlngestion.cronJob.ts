@@ -13,7 +13,7 @@ export const IngestJobsByKeywordCronJob: AppJob = {
       await ObjectContainer.getObject(
         constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
       ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.DISCOVER_JOBS_BY_KEYWORD, [
-        constants.BRIGHTDATA.LINKDIN_DEATAILS.JOB_SEARCH
+        ...constants.BRIGHTDATA.LINKDIN_DEATAILS.JOB_SEARCH
       ]);
     }),
 };
@@ -26,7 +26,7 @@ export const IngestProfilesByNameCronJob: AppJob = {
       await ObjectContainer.getObject(
         constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
       ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.SCRAPE_PROFILES_BY_NAME, [
-        constants.BRIGHTDATA.LINKDIN_DEATAILS.PROFILE_NAMES,
+        ...constants.BRIGHTDATA.LINKDIN_DEATAILS.PROFILE_NAMES,
       ]);
     }),
 };
@@ -39,7 +39,7 @@ export const IngestCompaniesByUrlCronJob: AppJob = {
       await ObjectContainer.getObject(
         constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
       ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.SCRAPE_COMPANIES_BY_URL, [
-        constants.BRIGHTDATA.LINKDIN_DEATAILS.COMPANY_URLS,
+        ...constants.BRIGHTDATA.LINKDIN_DEATAILS.COMPANY_URLS,
       ]);
     }),
 };
@@ -52,7 +52,7 @@ export const IngestPostsByCompanyUrlCronJob: AppJob = {
       await ObjectContainer.getObject(
         constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
       ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.DISCOVER_POSTS_BY_COMPANY_URL, [
-        constants.BRIGHTDATA.LINKDIN_DEATAILS.COMPANY_URLS,
+        ...constants.BRIGHTDATA.LINKDIN_DEATAILS.COMPANY_URLS,
       ]);
     }),
 };
@@ -65,7 +65,7 @@ export const IngestProfilesByUrlCronJob: AppJob = {
       await ObjectContainer.getObject(
         constants.OBJECT_CONTAINER_KEYS.INGEST_LINKDIN_DATA_WORKFLOW_SERVICE
       ).execute(constants.BRIGHTDATA.LOAD_DATA_TYPES.LINKDIN.SCRAPE_PROFILES_BY_URL, [
-        constants.BRIGHTDATA.LINKDIN_DEATAILS.PROFILE_URLS,
+        ...constants.BRIGHTDATA.LINKDIN_DEATAILS.PROFILE_URLS,
       ]);
     }),
 };

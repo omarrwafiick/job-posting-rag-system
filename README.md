@@ -4,7 +4,7 @@ A Node.js API server for a React client that answers questions about online Job 
 
 ## Architecture
 
-The API and ingestion scheduler run in the same Fastify process. PostgreSQL with the pgvector extension is the persistent store; OpenAI and Anthropic provide embedding and language-model services.
+The API and ingestion scheduler run in the same Fastify process. PostgreSQL with the pgvector extension is the persistent store; Ollama and Anthropic provide embedding and language-model services.
 
 ```text
                          ┌──────────────────────────┐
@@ -33,7 +33,7 @@ The API and ingestion scheduler run in the same Fastify process. PostgreSQL with
                                                              │ retrieval tool
                                                              ▼
                                                 ┌─────────────────────────┐
-                                                │ OpenAI query embedding │
+                                                │ Ollama query embedding │
                                                 └────────────┬────────────┘
                                                              ▼
                                                 ┌─────────────────────────┐
@@ -50,7 +50,7 @@ The API and ingestion scheduler run in the same Fastify process. PostgreSQL with
                                                           └──────────┬───────────┘
                                                                      │
                                                                      ▼
-                                                  OpenAI embeddings ──► pgvector
+                                                  Ollama embeddings ──► pgvector
 ```
 
 The API exposes `/health` for a basic liveness response. Fastify also configures Helmet, CORS, request rate limiting, load-pressure handling, request validation, and structured logging.
@@ -109,7 +109,7 @@ Requirements: Node.js 22+, npm, Docker Compose, and credentials for the model an
    cp .env.example .env
    ```
 
-   Set `DATABASE_URL`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `BRIGHTDATA_API_KEY`, and `JWT_SECRET` in `server/.env`. Set `CORS_ORIGIN` to the React app's origin (multiple origins can be comma-separated).
+   Set `DATABASE_URL`, `ANTHROPIC_API_KEY`, `BRIGHTDATA_API_KEY`, and `JWT_SECRET` in `server/.env`. Set `CORS_ORIGIN` to the React app's origin (multiple origins can be comma-separated).
 
 3. Ensure the vector table exists (see [Database schema](#database-schema)), then install dependencies and start the development server:
 
@@ -127,7 +127,6 @@ The server listens on `0.0.0.0:3000` by default. `npm run build` compiles TypeSc
 | `HOST`, `PORT` | Bind address and port (`0.0.0.0`, `3000` by default) |
 | `API_PREFIX`, `API_VERSION` | API path prefix (`/api`, `v1` by default) |
 | `DATABASE_URL` | PostgreSQL connection string |
-| `OPENAI_API_KEY` | Embeddings (`text-embedding-3-small`) |
 | `ANTHROPIC_API_KEY` | Chat model (`claude-sonnet-4-5`) |
 | `BRIGHTDATA_API_KEY` | Scheduled LinkedIn data ingestion |
 | `JWT_SECRET` | Secret used to sign tokens issued by `/auth` |
@@ -158,7 +157,7 @@ CREATE INDEX IF NOT EXISTS embedding_cosine_idx
   ON document_chunks USING hnsw (embedding vector_cosine_ops);
 ```
 
-The schema matches the OpenAI `text-embedding-3-small` vector size configured by the server.
+The schema matches the ollama ` nomic-embed-text` vector size configured by the server.
 
 ## Runtime behavior
 
