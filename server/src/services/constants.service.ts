@@ -1,39 +1,92 @@
 export class ConstantsService {
     public static readonly BRIGHTDATA = {
         LOAD_DATA_TYPES: {
-            SCRAPE_PROFILES_BY_URL: 'SCRAPE_PROFILES_BY_URL',
-            SCRAPE_COMPANIES_BY_URL: 'SCRAPE_COMPANIES_BY_URL',
-            DISCOVER_JOBS_BY_KEYWORD: 'DISCOVER_JOBS_BY_KEYWORD',
-            DISCOVER_POSTS_BY_COMPANY_URL: 'DISCOVER_POSTS_BY_COMPANY_URL',
-            SCRAPE_PROFILES_BY_NAME: 'SCRAPE_PROFILES_BY_NAME',
+            LINKDIN: {
+                SCRAPE_PROFILES_BY_URL: 'SCRAPE_PROFILES_BY_URL',
+                SCRAPE_COMPANIES_BY_URL: 'SCRAPE_COMPANIES_BY_URL',
+                DISCOVER_JOBS_BY_KEYWORD: 'DISCOVER_JOBS_BY_KEYWORD',
+                DISCOVER_POSTS_BY_COMPANY_URL: 'DISCOVER_POSTS_BY_COMPANY_URL',
+                SCRAPE_PROFILES_BY_NAME: 'SCRAPE_PROFILES_BY_NAME',
+            },
+            GLASSDOOR: {
+                COMPANIES_REVIEW: 'COMPANIES_REVIEW',
+            }
         },
         CONFIG: {
             API_KEY: process.env.BRIGHTDATA_API_KEY || '',
             BASE_URL: process.env.BRIGHTDATA_BASE_URL || 'https://api.brightdata.com/datasets/v3/scrape',
         },
         DATASET_IDS: {
-            PROFILES_BY_URL: 'gd_l1viktl72bvl7bjuj0',
-            COMPANIES_BY_URL: 'gd_l1vikfnt1wgvvqz95w',
-            JOBS_BY_KEYWORD: 'gd_lpfll7v5hcqtkxl6l',
-            POSTS_BY_COMPANY_URL: 'gd_lyy3tktm25m4avu764',
-            PROFILES_BY_NAME: 'gd_m8d03he47z8nwb5xc',
+            LINKDIN:{
+                PROFILES_BY_URL: 'gd_l1viktl72bvl7bjuj0',
+                COMPANIES_BY_URL: 'gd_l1vikfnt1wgvvqz95w',
+                JOBS_BY_KEYWORD: 'gd_lpfll7v5hcqtkxl6l',
+                POSTS_BY_COMPANY_URL: 'gd_lyy3tktm25m4avu764',
+                PROFILES_BY_NAME: 'gd_m8d03he47z8nwb5xc',
+            },
+            GLASSDOOR: {
+                GLASSDOOR_COMPANY_REVIEWS: 'gd_l7j1po0921hbu0ri1z'
+            }
         },
-        URLS:{
-            LINKEDIN: 'https://www.linkedin.com',
+        LINKDIN_DEATAILS: { 
+            COMPANY_URLS: [
+                'https://www.linkedin.com/company/microsoft/',
+                'https://www.linkedin.com/company/google/',
+                'https://www.linkedin.com/company/amazon/',
+                'https://www.linkedin.com/company/stripe/',
+                'https://www.linkedin.com/company/github/',
+                'https://www.linkedin.com/company/nvidia/',
+            ],
+            PROFILE_URLS: [            
+                'https://www.linkedin.com/in/alexxubyte',
+                'https://www.linkedin.com/in/hnaser',
+                'https://www.linkedin.com/in/milan-jovanovic',
+                'https://www.linkedin.com/in/anton-martyniuk',
+                'https://www.linkedin.com/in/simonwillison',
+                'https://www.linkedin.com/in/nana-janashia',
+                'https://www.linkedin.com/in/kunal-kushwaha',
+                'https://www.linkedin.com/in/abhishek-veeramalla-77b33996',
+                'https://www.linkedin.com/in/Ryanlpeterman',
+                'https://www.linkedin.com/in/sahnlam',
+            ],
+            PROFILE_NAMES: [
+                { first_name: 'Martin', last_name: 'Fowler' },
+                { first_name: 'Robert', last_name: 'C. Martin' },
+                { first_name: 'Kent', last_name: 'Beck' },
+                { first_name: 'Martin', last_name: 'Kleppmann' },
+                { first_name: 'Andrew', last_name: 'Ng' },
+                { first_name: 'Jeff', last_name: 'Dean' },
+                { first_name: 'Linus', last_name: 'Torvalds' },
+                { first_name: 'Brendan', last_name: 'Eich' },
+                { first_name: 'Guido', last_name: 'van Rossum' },
+                { first_name: 'Ryan', last_name: 'Dahl' },
+            ],
+            JOB_SEARCH: {
+                DEFAULT: { location: 'New York', keyword: 'AI Engineer', time_range: 'Past 24 hours' },
+            },
+        },
+        GLASSDOOR_DETAILS: {
+            INGEST_DATA: {
+                url: 'https://www.glassdoor.com/Reviews/Thermo-Fisher-Scientific-Reviews-E658.htm',
+                days: 10,
+            },
         }
     } as const;
     public static readonly FORMAT_TYPES = {
         LINKEDIN: 'linkedin',
     } as const;
     public static readonly OBJECT_CONTAINER_KEYS = {
-        INGEST_DATA_WORKFLOW_SERVICE: 'INGEST_DATA_WORKFLOW_SERVICE',
-        LOAD_DATA_SERVICE: 'LOAD_DATA_SERVICE',
+        INGEST_LINKDIN_DATA_WORKFLOW_SERVICE: 'INGEST_LINKDIN_DATA_WORKFLOW_SERVICE',
+        INGEST_GLASSDOOR_DATA_WORKFLOW_SERVICE: 'INGEST_GLASSDOOR_DATA_WORKFLOW_SERVICE',
+        LOAD_LINKDIN_DATA_SERVICE: 'LOAD_LINKDIN_DATA_SERVICE',
+        LOAD_GLASSDOOR_DATA_SERVICE: 'LOAD_GLASSDOOR_DATA_SERVICE',
         TEXT_SPLITTER_SERVICE: 'TEXT_SPLITTER_SERVICE',
         EXTRACT_TEXT_SERVICE: 'EXTRACT_TEXT_SERVICE',
         EMBEDDING_SERVICE: 'EMBEDDING_SERVICE',
         VECTOR_REPOSITORY: 'VECTOR_REPOSITORY',
-        BRIGHTDATA_SCRAPE_SERVICE: 'BRIGHTDATA_SCRAPE_SERVICE',
-        APP_TOKEN_SERVICE: 'APP_TOKEN_SERVICE'
+        BRIGHTDATA_LINKDIN_SCRAPE_SERVICE: 'BRIGHTDATA_LINKDIN_SCRAPE_SERVICE',
+        BRIGHTDATA_GLASSDOOR_SCRAPE_SERVICE: 'BRIGHTDATA_GLASSDOOR_SCRAPE_SERVICE',
+        APP_TOKEN_SERVICE: 'APP_TOKEN_SERVICE',
     } as const;
     public static readonly APP_SECURITY_KEY_DETAILS = {
         algorithm: process.env.JWT_ISSUER||'HS512',
