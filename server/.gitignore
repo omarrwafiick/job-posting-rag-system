@@ -26,3 +26,4 @@ Thumbs.db
 postgres_data/
 *.sqlite
 *.db
+secrets
