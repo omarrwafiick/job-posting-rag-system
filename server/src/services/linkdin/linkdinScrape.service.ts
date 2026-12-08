@@ -28,29 +28,29 @@ export class LinkdinScrapeService extends BrightDataScrapeService {
     profilesByName: this.constants.DATASET_IDS.LINKDIN.PROFILES_BY_NAME,
   } as const;
 
-  public async scrapeProfilesByUrl(
+  public async scrapeProfilesByUrl<T>(
     urls: string[],
     limitPerInput: number = 20
   ) {
-    return this.executeScrape({
+    return this.executeScrape<T>({
       datasetId: this.datasets.profilesByUrl,
       input: urls.map((url) => ({ url })),
       limitPerInput,
     });
   }
 
-  public async scrapeCompaniesByUrl(
+  public async scrapeCompaniesByUrl<T>(
     urls: string[],
     limitPerInput: number = 20
   ) {
-    return this.executeScrape({
+    return this.executeScrape<T>({
       datasetId: this.datasets.companiesByUrl,
       input: urls.map((url) => ({ url })),
       limitPerInput,
     });
   }
 
-  public async discoverJobsByKeyword(
+  public async discoverJobsByKeyword<T>(
     queries: JobKeywordInput[],
     limitPerInput: number = 20
   ) {
@@ -63,7 +63,7 @@ export class LinkdinScrapeService extends BrightDataScrapeService {
       location_radius: q.location_radius ?? '',
     }));
 
-    return this.executeScrape({
+    return this.executeScrape<T>({
       datasetId: this.datasets.jobsByKeyword,
       input: formattedInput,
       limitPerInput,
@@ -72,11 +72,11 @@ export class LinkdinScrapeService extends BrightDataScrapeService {
     });
   }
 
-  public async discoverPostsByCompanyUrl(
+  public async discoverPostsByCompanyUrl<T>(
     urls: string[],
     limitPerInput: number = 20
   ) {
-    return this.executeScrape({
+    return this.executeScrape<T>({
       datasetId: this.datasets.postsByCompanyUrl,
       input: urls.map((url) => ({ url })),
       limitPerInput,
@@ -85,7 +85,7 @@ export class LinkdinScrapeService extends BrightDataScrapeService {
     });
   }
 
-  public async scrapeProfilesByName(
+  public async scrapeProfilesByName<T>(
     people: PersonSearchInput[],
     limitPerInput: number = 20
   ) {
@@ -95,7 +95,7 @@ export class LinkdinScrapeService extends BrightDataScrapeService {
       last_name: person.last_name,
     }));
 
-    return this.executeScrape({
+    return this.executeScrape<T>({
       datasetId: this.datasets.profilesByName,
       input: formattedInput,
       limitPerInput,

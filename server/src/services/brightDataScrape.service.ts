@@ -1,3 +1,4 @@
+import { ScrapeResult } from "../interfaces/scrapeService.interface";
 import { ConstantsService } from "./constants.service";
 
 export abstract class BrightDataScrapeService {
@@ -11,9 +12,9 @@ export abstract class BrightDataScrapeService {
     }
   }
 
-  protected async executeScrape<T = Record<string, unknown>>(
+  protected async executeScrape<T>(
     options: any
-  ): Promise<T[]> {
+  ): Promise<ScrapeResult<T>> {
     const queryParams = new URLSearchParams({
       dataset_id: options.datasetId,
       notify: 'false',
@@ -34,13 +35,37 @@ export abstract class BrightDataScrapeService {
       }),
     });
 
+    const responseText = await response.text();
+
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Bright Data API error (${response.status}): ${errorText}`);
+      throw new Error(
+        `Bright Data API error (${response.status}): ${responseText}`
+      );
     }
 
-    const data = await response.json();
-    return Array.isArray(data) ? data : [data];
+    const contentType = response.headers.get('content-type') ?? '';
+
+    const parsed = contentType.includes('jsonl')
+      ? responseText
+          .split(/\r?\n/)
+          .filter((line) => line.trim())
+          .map((line) => JSON.parse(line))
+      : JSON.parse(responseText);
+
+    if (
+      !Array.isArray(parsed) &&
+      parsed.snapshot_id
+    ) {
+      return {
+        status: 'pending',
+        snapshotId: parsed.snapshot_id,
+      };
+    }
+
+    return {
+      status: 'completed',
+      data: Array.isArray(parsed) ? parsed : [parsed],
+    };
   }
 
   protected abstract optionsFilter(options: any, queryParams: URLSearchParams): void;

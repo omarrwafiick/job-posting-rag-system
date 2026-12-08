@@ -1,16 +1,16 @@
-import { LoadDataServiceInterface } from "../../interfaces/loadData.interface";
+import { ScrapeResult, ScrapeServiceInterface } from "../../interfaces/scrapeService.interface";
 import { ConstantsService } from "../constants.service";
 import { LinkdinScrapeService } from "./linkdinScrape.service";
 
-export class LinkdinDataService implements LoadDataServiceInterface {
+export class LinkdinFactoryService implements ScrapeServiceInterface {
   private readonly constants = ConstantsService.BRIGHTDATA.LOAD_DATA_TYPES;
   constructor(private linkdinScrapeService: LinkdinScrapeService) {
   }
 
-  public async execute(type: string, input: any[]) {
+  public async execute<T>(type: string, input: any[]): Promise<ScrapeResult<T>> {
     switch (type) {
       case this.constants.LINKDIN.SCRAPE_PROFILES_BY_URL:
-        return this.linkdinScrapeService.scrapeProfilesByUrl(input);
+        return this.linkdinScrapeService.scrapeProfilesByUrl<T>(input);
       case this.constants.LINKDIN.SCRAPE_COMPANIES_BY_URL:
         return this.linkdinScrapeService.scrapeCompaniesByUrl(input);
       case this.constants.LINKDIN.DISCOVER_JOBS_BY_KEYWORD:

@@ -9,7 +9,7 @@ export class JWTService implements AppTokenServiceInterface{
         const algorithm = constants.algorithm;
         const issuer = constants.issuer;
         const audience = constants.audience;
-        const expiresIn = constants.expiresIn;
+        const expiresIn = constants.expiresInHours;
         return jwt.sign(payload, this.secret, {
             algorithm: algorithm as SignOptions['algorithm'],
             issuer,

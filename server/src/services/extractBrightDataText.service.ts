@@ -5,16 +5,24 @@ export class ExtractBrightDataTextService implements ExtractTextServiceInterface
     public extractText(item: Record<string, unknown>): string {
         return this.formatLinkedInRecord(item);
     }
-
+    
     public extractMetadata(
         item: Record<string, any>,
         workflowType: string
     ): Record<string, unknown> {
+        const sourceUrl =
+            item.url ||
+            item.input?.url ||
+            item.company_url ||
+            item.linkedin_url;
+
         return {
-        source: item.url || item.input?.url || 'brightdata',
-        workflowType,
-        entityName: item.name || item.job_title || item.company_name || 'unknown',
-        scrapedAt: new Date().toISOString(),
+            sourceId: sourceUrl ?? null,
+            sourceUrl: sourceUrl ?? null,
+            workflowType,
+            entityName:
+            item.name || item.job_title || item.company_name || 'unknown',
+            scrapedAt: new Date().toISOString(),
         };
     }
 

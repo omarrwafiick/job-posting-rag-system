@@ -1,3 +1,5 @@
+import { getJwtAlgorithm } from "../utils/jwt.util";
+
 export class ConstantsService {
     public static readonly BRIGHTDATA = {
         LOAD_DATA_TYPES: {
@@ -61,9 +63,20 @@ export class ConstantsService {
                 { first_name: 'Guido', last_name: 'van Rossum' },
                 { first_name: 'Ryan', last_name: 'Dahl' },
             ],
-            JOB_SEARCH: {
-                DEFAULT: { location: 'New York', keyword: 'AI Engineer', time_range: 'Past 24 hours' },
-            },
+            JOB_SEARCH: [
+                {
+                    location: 'Cairo',
+                    keyword: 'Node.js Developer',
+                    country: 'Egypt',
+                    time_range: 'Past 24 hours',
+                },
+                {
+                    location: 'Remote',
+                    keyword: 'Full Stack Developer',
+                    country: 'Worldwide',
+                    time_range: 'Past 24 hours',
+                },
+            ],
         },
         GLASSDOOR_DETAILS: {
             INGEST_DATA: {
@@ -87,11 +100,26 @@ export class ConstantsService {
         BRIGHTDATA_LINKDIN_SCRAPE_SERVICE: 'BRIGHTDATA_LINKDIN_SCRAPE_SERVICE',
         BRIGHTDATA_GLASSDOOR_SCRAPE_SERVICE: 'BRIGHTDATA_GLASSDOOR_SCRAPE_SERVICE',
         APP_TOKEN_SERVICE: 'APP_TOKEN_SERVICE',
+        AUTH_SERVICE: 'AUTH_SERVICE',
     } as const;
     public static readonly APP_SECURITY_KEY_DETAILS = {
-        algorithm: process.env.JWT_ISSUER||'HS512',
+        algorithm: getJwtAlgorithm(process.env.JWT_ALGORITHM),
         issuer: process.env.JWT_ISSUER||'default_issuer',
         audience: process.env.JWT_AUDIENCE||'default_audience',
-        expiresIn: process.env.JWT_EXPIRES_IN||'1h',
+        //both expiresInHours and expiresInSeconds must be i sync now both are expires in one hour
+        expiresInHours: '1h',
+        expiresInSeconds:  60 * 60,
+        keyName: "SECRET"
     } as const;
+    public static readonly APP_ROUTES ={
+        AUTH: {
+            MAIN: '/auth',
+        },
+        CHAT: {
+            MAIN: '/chat',
+        }
+    } as const;
+    public static readonly USER_ALLOWED_ROUTES = [
+        this.APP_ROUTES.CHAT.MAIN
+    ] as const;
 }

@@ -1,5 +1,4 @@
-import { FastifyRequest } from "fastify";
-import { FastifyReply } from "fastify/types/reply";
+import type { FastifyRequest, FastifyReply } from "fastify";
 import { ChatRequestSchema } from "../validators/chatRequest.schema";
 import z from "zod/v3";
 import { RetrieveGenerateService } from "../services/retrieveGenerate.service";

@@ -9,10 +9,6 @@ export class clientAPI {
     this.baseUrl = baseUrl
   }
 
-  setHeader(key: string, value: string): void {
-    this.headers[key] = value
-  }
-
   async request<T>(url: string, body?: unknown, method: Method = 'POST'): Promise<T> {
     const requestUrl = `${this.baseUrl}${url}`
     debugLogger.debug('Sending API request', { method, url: requestUrl })

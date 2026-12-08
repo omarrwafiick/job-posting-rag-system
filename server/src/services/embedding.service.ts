@@ -1,10 +1,10 @@
-import { OpenAIEmbeddings } from '@langchain/openai';
+import { OllamaEmbeddings } from '@langchain/ollama';
 import { Document } from '@langchain/core/documents';
 import { embeddingModel } from '../config/agent/models';
 import { EmbeddingServiceInterface } from '../interfaces/embedding.interface';
 
 export class EmbeddingService implements EmbeddingServiceInterface<Document> {
-  private model: OpenAIEmbeddings;
+  private model: OllamaEmbeddings;
 
   constructor() {
     this.model = embeddingModel;

@@ -17,6 +17,13 @@ import jwt from '@fastify/jwt'
 import { ConstantsService } from './services/constants.service';
 import { authRoutes } from './routes/auth.routes';
 import { glassdoorIngestionCronJob } from './cronjobs/glassdoorlngestion.cronJob';
+import cookie from '@fastify/cookie';
+import { logger } from './utils/logger.util';
+
+const trustedProxyIps = process.env.TRUSTED_PROXY_IPS
+  ?.split(',')
+  .map((ip) => ip.trim())
+  .filter(Boolean);
 
 export class App {
   public app: FastifyInstance;
@@ -26,11 +33,16 @@ export class App {
   constructor() {
 
     this.app = Fastify({
-      trustProxy: this.isProd,
+      trustProxy: trustedProxyIps?.length ? trustedProxyIps : false,
       bodyLimit: 1048576,
       logger: {
         level: process.env.LOG_LEVEL || 'info',
-        redact: ['req.headers.authorization', 'req.headers["x-api-key"]'],
+        redact: [
+          'req.headers.authorization',
+          'req.headers["x-api-key"]',
+          'req.headers.cookie',
+          'res.headers["set-cookie"]',
+        ],
         transport:
           process.env.NODE_ENV !== 'production'
             ? {
@@ -65,7 +77,8 @@ export class App {
       : false;
 
     this.app.register(cors, {
-      origin: process.env.NODE_ENV === 'production' ? allowedOrigins : '*',
+      origin: process.env.NODE_ENV === 'production' ? allowedOrigins : true,
+      credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     });
@@ -94,13 +107,22 @@ export class App {
     if (process.env.JWT_SECRET) {
       this.app.register(jwt, {
         secret: process.env.JWT_SECRET,
+        cookie: {
+          cookieName: securityData.keyName,
+          signed: false,
+        },
         verify: {
-          algorithms: [securityData.algorithm as any],
+          algorithms: [securityData.algorithm],
           allowedIss: securityData.issuer,
           allowedAud: securityData.audience,
         },
       });
+    }else{
+      logger.error("Secret was not provided to run the app security");
+      this.exitApp();
     }
+
+    this.app.register(cookie);
   }
 
   private initializeRoutes(): void {
@@ -111,28 +133,11 @@ export class App {
     const appURL = `${process.env.API_PREFIX || '/api'}/${process.env.API_VERSION || 'v1'}`;
     
     this.app.register(
-      async (publicApp) => {
-        await authRoutes(publicApp, appURL);
+      async (app) => {
+        await authRoutes(app, appURL);
+        await chatRoutes(app, appURL);
       }
     )
-
-    this.app.register(async (protectedApp) => {
-      if (process.env.JWT_SECRET) {
-        protectedApp.addHook('onRequest', async (request, reply) => {
-          try {
-            await request.jwtVerify();
-          } catch (err) {
-            return reply.status(401).send(handleResponse(false,
-              {
-                error: 'Unauthorized',
-                message: 'Invalid or missing Bearer token',
-              }
-            ));
-          }
-        });
-      }
-      await chatRoutes(protectedApp, appURL);
-    });
   }
 
   private initializeErrorHandling(): void {
@@ -175,7 +180,11 @@ export class App {
       await this.app.listen({ port, host });
     } catch (err) {
       this.app.log.error(err);
-      process.exit(1);
+      this.exitApp();
     }
+  }
+
+  private exitApp(): void{
+    process.exit(1);
   }
 }

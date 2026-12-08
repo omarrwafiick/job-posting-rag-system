@@ -97,12 +97,62 @@ textarea:focus-visible {
   gap: 10px;
 }
 
+.welcome-panel {
+  width: min(100%, 680px);
+  margin: auto;
+  padding: 28px 8px;
+}
+
+.welcome-panel h1 {
+  margin: 0 0 8px;
+  color: #f0f0f4;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.welcome-panel p {
+  margin: 0 0 18px;
+  color: #aaaab4;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.suggestion-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.suggestion-prompt {
+  min-height: 58px;
+  padding: 10px 12px;
+  border: 1px solid rgba(235, 237, 255, 0.08);
+  border-radius: 7px;
+  background: rgba(42, 43, 48, 0.75);
+  color: #d7d7df;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.suggestion-prompt:hover:not(:disabled) {
+  border-color: rgba(185, 186, 200, 0.28);
+  background: #303136;
+}
+
+.suggestion-prompt:disabled {
+  color: #81828a;
+  cursor: not-allowed;
+}
+
 .message-row {
   display: flex;
   width: 100%;
   align-items: flex-start;
   gap: 8px;
-  animation: message-in 180ms ease both;
 }
 
 .message-row.user {
@@ -272,11 +322,6 @@ textarea:focus-visible {
   to { transform: rotate(360deg); }
 }
 
-@keyframes message-in {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 @keyframes ambient-drift {
   from { transform: translate3d(-1.5%, -1%, 0) scale(0.98); }
   to { transform: translate3d(1.5%, 1%, 0) scale(1.04); }
@@ -312,6 +357,14 @@ textarea:focus-visible {
   .message-content {
     max-width: 84%;
     font-size: 13px;
+  }
+
+  .welcome-panel {
+    padding: 20px 4px;
+  }
+
+  .suggestion-list {
+    grid-template-columns: 1fr;
   }
 
   .composer-area {
