@@ -2,6 +2,10 @@ import { FastifyInstance } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { ChatController } from '../controllers/chat.controller';
 import { ChatRequestSchema } from '../validators/chatRequest.schema';
+import { ConstantsService } from '../services/constants.service';
+import { authorizationMiddleware } from '../middleware/authorization.middleware';
+
+const constants = ConstantsService;
 
 export async function chatRoutes(app: FastifyInstance, prefix: string): Promise<void> {
   const server = app.withTypeProvider<ZodTypeProvider>();
@@ -9,8 +13,9 @@ export async function chatRoutes(app: FastifyInstance, prefix: string): Promise<
   const routePrefix = prefix.replace(/^\/+|\/+$/g, '');
 
   server.post(
-    `/${routePrefix}/chat`,
+    `/${routePrefix}/${constants.APP_ROUTES.CHAT.MAIN}`,
     {
+      preHandler: [authorizationMiddleware],
       schema: {
         body: ChatRequestSchema,
       },
@@ -21,6 +26,6 @@ export async function chatRoutes(app: FastifyInstance, prefix: string): Promise<
         },
       },
     },
-    await chatController.retreiveChatResponse.bind(chatController)
+    async () => await chatController.retreiveChatResponse.bind(chatController)
   );
 }

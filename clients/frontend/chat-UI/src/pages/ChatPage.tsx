@@ -11,13 +11,6 @@ interface Message {
   isError?: boolean
 }
 
-interface AuthResponse {
-  token?: string
-  data?: {
-    token?: string
-  }
-}
-
 interface ChatResponse {
   content?: unknown
   data?: unknown
@@ -31,10 +24,6 @@ const suggestedPrompts = [
   'Show Glassdoor company reviews relevant to [industry or role].',
   'Compare Glassdoor reviews for [company 1] and [company 2], focusing on pay, culture, and work-life balance.',
 ]
-
-function getToken(response: AuthResponse): string | undefined {
-  return response.token ?? response.data?.token
-}
 
 function getMessageContent(response: unknown): string {
   if (typeof response === 'string') {
@@ -97,14 +86,9 @@ function ChatPage() {
     setAuthError('')
 
     try {
-      const response = await api.request<AuthResponse>('/auth')
-      const token = getToken(response)
-      if (!token) {
-        throw new Error('The auth API response did not include a token.')
-      }
+      await api.request<void>('/auth')
 
-      api.setHeader('Authorization', `Bearer ${token}`)
-      setIsAuthenticating(false)
+      setIsAuthenticating(true)
     } catch (error) {
       setAuthError(`Could not connect to the chat service. ${getErrorMessage(error)}`)
       setIsAuthenticating(false)

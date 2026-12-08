@@ -10,6 +10,7 @@ import { LinkdinScrapeService } from '../../services/linkdin/linkdinScrape.servi
 import { JWTService } from '../../services/jwt.service.js';
 import { GlassdoorScrapeService } from '../../services/glassdoor/glassdoorScrape.service.js';
 import { GlassdoorFactoryService } from '../../services/glassdoor/glassdoorFactory.service.js';
+import { AuthService } from '../../services/auth.service.js';
 
 const KEYS = ConstantsService.OBJECT_CONTAINER_KEYS;
 
@@ -25,6 +26,7 @@ export interface ServiceRegistry {
   [KEYS.BRIGHTDATA_LINKDIN_SCRAPE_SERVICE]: LinkdinScrapeService;
   [KEYS.BRIGHTDATA_GLASSDOOR_SCRAPE_SERVICE]: GlassdoorScrapeService;
   [KEYS.APP_TOKEN_SERVICE]: JWTService;
+  [KEYS.AUTH_SERVICE]: AuthService;
 }
 
 export type ContainerKey = keyof ServiceRegistry;
@@ -92,6 +94,9 @@ export class ObjectContainer {
 
       case KEYS.APP_TOKEN_SERVICE:
         return new JWTService() as ServiceRegistry[K];
+
+      case KEYS.AUTH_SERVICE:
+        return new AuthService() as ServiceRegistry[K];
     
       default: {
         const exhaustiveCheck: never = key;

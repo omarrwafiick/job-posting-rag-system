@@ -1,16 +1,4 @@
-type JwtAlgorithm = 'HS256' | 'HS384' | 'HS512';
-
-function getJwtAlgorithm(value: string | undefined): JwtAlgorithm {
-    const algorithm = value || 'HS512';
-    switch (algorithm) {
-        case 'HS256':
-        case 'HS384':
-        case 'HS512':
-            return algorithm;
-        default:
-            throw new Error('JWT_ALGORITHM must be HS256, HS384, or HS512');
-    }
-}
+import { getJwtAlgorithm } from "../utils/jwt.util";
 
 export class ConstantsService {
     public static readonly BRIGHTDATA = {
@@ -112,11 +100,26 @@ export class ConstantsService {
         BRIGHTDATA_LINKDIN_SCRAPE_SERVICE: 'BRIGHTDATA_LINKDIN_SCRAPE_SERVICE',
         BRIGHTDATA_GLASSDOOR_SCRAPE_SERVICE: 'BRIGHTDATA_GLASSDOOR_SCRAPE_SERVICE',
         APP_TOKEN_SERVICE: 'APP_TOKEN_SERVICE',
+        AUTH_SERVICE: 'AUTH_SERVICE',
     } as const;
     public static readonly APP_SECURITY_KEY_DETAILS = {
         algorithm: getJwtAlgorithm(process.env.JWT_ALGORITHM),
         issuer: process.env.JWT_ISSUER||'default_issuer',
         audience: process.env.JWT_AUDIENCE||'default_audience',
-        expiresIn: process.env.JWT_EXPIRES_IN||'1h',
+        //both expiresInHours and expiresInSeconds must be i sync now both are expires in one hour
+        expiresInHours: '1h',
+        expiresInSeconds:  60 * 60,
+        keyName: "SECRET"
     } as const;
+    public static readonly APP_ROUTES ={
+        AUTH: {
+            MAIN: '/auth',
+        },
+        CHAT: {
+            MAIN: '/chat',
+        }
+    } as const;
+    public static readonly USER_ALLOWED_ROUTES = [
+        this.APP_ROUTES.CHAT.MAIN
+    ] as const;
 }
