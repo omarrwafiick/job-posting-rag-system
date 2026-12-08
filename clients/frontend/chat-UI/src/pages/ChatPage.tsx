@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChatComposer } from '../components/ChatComposer'
 import { ChatMessage, type MessageRole } from '../components/ChatMessage'
 import { clientAPI } from '../services/clientAPI'
@@ -66,6 +67,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 function ChatPage() {
+  const reduceMotion = useReducedMotion()
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [isAuthenticating, setIsAuthenticating] = useState(APP_CONFIG.isApiConfigured)
@@ -150,28 +152,37 @@ function ChatPage() {
       <main className="chat-panel">
         <section className="conversation" aria-label="Chat conversation">
           <div className="message-list" aria-live="polite">
-            {messages.length === 0 && (
-              <div className="welcome-panel">
-                <h1>Job search, grounded in your indexed data</h1>
-                <p>
-                  Ask about LinkedIn jobs and HR profiles, or Glassdoor company reviews.
-                  This assistant searches indexed data, not live listings.
-                </p>
-                <div className="suggestion-list" aria-label="Suggested job-search prompts">
-                  {suggestedPrompts.map((prompt) => (
-                    <button
-                      className="suggestion-prompt"
-                      key={prompt}
-                      type="button"
-                      onClick={() => void sendMessage(prompt)}
-                      disabled={isAuthenticating || Boolean(authError) || isSending}
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            <AnimatePresence>
+              {messages.length === 0 && (
+                <motion.div
+                  className="welcome-panel"
+                  key="welcome"
+                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.60, ease: 'easeOut' }}
+                >
+                  <h1>Job search, grounded in your indexed data</h1>
+                  <p>
+                    Ask about LinkedIn jobs and HR profiles, or Glassdoor company reviews.
+                    This assistant searches indexed data, not live listings.
+                  </p>
+                  <div className="suggestion-list" aria-label="Suggested job-search prompts">
+                    {suggestedPrompts.map((prompt) => (
+                      <button
+                        className="suggestion-prompt"
+                        key={prompt}
+                        type="button"
+                        onClick={() => void sendMessage(prompt)}
+                        disabled={isAuthenticating || Boolean(authError) || isSending}
+                      >
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
             {messages.map((message) => (
               <ChatMessage key={message.id} role={message.role} isError={message.isError}>
                 {message.content}
