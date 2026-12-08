@@ -90,7 +90,7 @@ export class LinkdinScrapeService extends BrightDataScrapeService {
     limitPerInput: number = 20
   ) {
     const formattedInput = people.map((person) => ({
-      url: person.url ?? this.constants.URLS.LINKEDIN,
+      url: person.url ?? this.constants.LINKDIN_DEATAILS.PROFILE_URLS[0],
       first_name: person.first_name,
       last_name: person.last_name,
     }));
