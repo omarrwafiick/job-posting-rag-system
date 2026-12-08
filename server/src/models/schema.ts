@@ -20,7 +20,7 @@ export const documentChunks = pgTable(
     metadata: jsonb('metadata')
       .$type<Record<string, unknown>>()
       .notNull(),
-    embedding: vector('embedding', { dimensions: 1536 }).notNull(),
+    embedding: vector('embedding', { dimensions: 768 }).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },

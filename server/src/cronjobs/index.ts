@@ -22,7 +22,7 @@ export class CronJobsScheduler {
                 await job.task();
                 logger.info(`Scheduled job complete`);
             } catch (error) {
-                logger.error('Scheduled job failed:', { error });
+                logger.error('Scheduled job failed:', { err: error });
             }
             });
         }
