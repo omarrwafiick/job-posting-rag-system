@@ -76,7 +76,7 @@ Content-Type: application/json
 
 The chat handler uses the LangGraph agent, which searches the indexed knowledge base before answering questions about people, companies, jobs, or posts. Retrieval returns up to five chunks above the configured similarity threshold.
 
-> **Authentication note:** `/auth` is intended to issue a JWT, but `/chat` currently has no route-level JWT verification hook. Do not treat the issued token as access control for chat requests without adding and verifying that enforcement. Also, the current implementation derives both the JWT issuer and signing algorithm from `JWT_ISSUER`; review this configuration before relying on token issuance.
+> **Authentication note:** `/auth` is public and issues a JWT to any caller. `/chat` verifies JWTs only when `JWT_SECRET` is configured, so the public token endpoint does not establish user identity or provide meaningful access control. Add a real authentication/authorization flow before using this as a private service.
 
 ## Data ingestion
 
@@ -131,8 +131,10 @@ The server listens on `0.0.0.0:3000` by default. `npm run build` compiles TypeSc
 | `ANTHROPIC_API_KEY` | Chat model (`claude-sonnet-4-5`) |
 | `BRIGHTDATA_API_KEY` | Scheduled LinkedIn data ingestion |
 | `JWT_SECRET` | Secret used to sign tokens issued by `/auth` |
+| `JWT_ALGORITHM` | JWT signing algorithm: `HS256`, `HS384`, or `HS512` (defaults to `HS512`) |
 | `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_EXPIRES_IN` | JWT metadata and expiration settings |
 | `CORS_ORIGIN` | Allowed production client origins; comma-separated |
+| `TRUSTED_PROXY_IPS` | Comma-separated trusted proxy IP addresses/CIDRs; unset means forwarded IP headers are not trusted |
 | `NODE_ENV`, `LOG_LEVEL` | Runtime mode and log verbosity |
 
 The Compose file accepts `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `DB_PORT` for PostgreSQL. Configure those in the Compose project environment if overriding its defaults; the API itself connects using `DATABASE_URL`.
@@ -160,7 +162,8 @@ The schema matches the OpenAI `text-embedding-3-small` vector size configured by
 
 ## Runtime behavior
 
-- The API applies a global limit of 100 requests per minute and a 1 MiB request-body limit.
+- The API applies a global limit of 100 requests per minute, plus limits of 5 `/auth` and 20 `/chat` requests per minute per client IP, and a 1 MiB request-body limit. Rate-limit counters are in memory per server instance; use a shared store if deploying multiple API instances.
+- Fastify trusts forwarded client-IP headers only from `TRUSTED_PROXY_IPS`. Set this to the actual proxy addresses/CIDRs when running behind a trusted reverse proxy.
 - Production CORS uses `CORS_ORIGIN`; outside production, the server permits any origin.
 - `SIGINT` and `SIGTERM` close the Fastify server and PostgreSQL pool gracefully.
 - The health endpoint reports process liveness; it does not verify model-provider availability or database query readiness.

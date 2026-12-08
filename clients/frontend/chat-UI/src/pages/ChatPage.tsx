@@ -25,6 +25,12 @@ interface ChatResponse {
 
 const { APP_CONFIG } = ConstantsService
 const api = new clientAPI(APP_CONFIG.apiUrl)
+const suggestedPrompts = [
+  'Find HR and recruiting profiles on LinkedIn in [location] for [industry].',
+  'Find LinkedIn jobs for [job title] in [location] and summarize the hiring companies.',
+  'Show Glassdoor company reviews relevant to [industry or role].',
+  'Compare Glassdoor reviews for [company 1] and [company 2], focusing on pay, culture, and work-life balance.',
+]
 
 function getToken(response: AuthResponse): string | undefined {
   return response.token ?? response.data?.token
@@ -160,6 +166,28 @@ function ChatPage() {
       <main className="chat-panel">
         <section className="conversation" aria-label="Chat conversation">
           <div className="message-list" aria-live="polite">
+            {messages.length === 0 && (
+              <div className="welcome-panel">
+                <h1>Job search, grounded in your indexed data</h1>
+                <p>
+                  Ask about LinkedIn jobs and HR profiles, or Glassdoor company reviews.
+                  This assistant searches indexed data, not live listings.
+                </p>
+                <div className="suggestion-list" aria-label="Suggested job-search prompts">
+                  {suggestedPrompts.map((prompt) => (
+                    <button
+                      className="suggestion-prompt"
+                      key={prompt}
+                      type="button"
+                      onClick={() => void sendMessage(prompt)}
+                      disabled={isAuthenticating || Boolean(authError) || isSending}
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {messages.map((message) => (
               <ChatMessage key={message.id} role={message.role} isError={message.isError}>
                 {message.content}
