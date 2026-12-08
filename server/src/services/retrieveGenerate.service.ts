@@ -3,9 +3,7 @@ import { logger } from "../utils/logger.util";
 
 export class RetrieveGenerateService{
     async execute(query: string): Promise<any> {
-        const queryId = crypto.randomUUID();
-
-        logger.info(`Executing a query: ${query} with id: ${queryId}`);
+        const queryId = this.addQueryIdentity();
 
         logger.info(`Executing retrieve and generate workflow for query with id: ${queryId}`);
 
@@ -20,5 +18,9 @@ export class RetrieveGenerateService{
         return typeof finalResult === "string"
             ? finalResult
             : JSON.stringify(finalResult);
+    }
+
+    private addQueryIdentity(): string{
+        return crypto.randomUUID();
     }
 }
