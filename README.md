@@ -6,6 +6,10 @@ A Node.js API server for a React client that answers questions about online Job 
 
 The API and ingestion scheduler run in the same Fastify process. PostgreSQL with the pgvector extension is the persistent store; Ollama and Anthropic provide embedding and language-model services.
 
+> [!NOTE]
+> **Design Choice — Public & Minimalist by Design:** This application intentionally operates without user accounts or user-level authentication. It is built as a minimalist, public read-only knowledge assistant over public job-posting data, so omitting user login introduces no user-data exposure or security risk. Short-lived, route-scoped HTTP-only session tokens are still used to protect the API endpoints against abuse, and full user authentication can easily be layered in later if private or multi-user capabilities are ever needed.
+
+
 ```text
                          ┌──────────────────────────┐
                          │   React client (browser) │
