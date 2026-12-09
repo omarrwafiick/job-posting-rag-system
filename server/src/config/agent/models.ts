@@ -2,7 +2,7 @@
 import { ChatOllama, OllamaEmbeddings } from '@langchain/ollama';
 
 const agentModel = new ChatOllama({
-  model: 'llama3.1:8b',
+  model: 'qwen2.5:0.5b',
   baseUrl: process.env.OLLAMA_BASE_URL,
   temperature: 0.7,
   numPredict: 1024,
