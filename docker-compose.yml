@@ -25,8 +25,19 @@ services:
       - no-new-privileges:true
     networks:
       - backend
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    networks:
+      - backend
 volumes:
   postgres_data:
+  ollama_data:
 secrets:
   postgres_password:
     file: ./secrets/postgres_password.txt
