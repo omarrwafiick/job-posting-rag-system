@@ -13,7 +13,7 @@ export interface JobKeywordInput {
 export class ScrapeJobsByKeywordStrategy extends BrightDataScrapeService implements ScrapeServiceInterface {
   public async execute<TOutput>(input: JobKeywordInput[]): Promise<ScrapeResult<TOutput>>{
     return await this.executeScrape({
-      datasetId:  this.constants.DATASET_IDS.LINKDIN.JOBS_BY_KEYWORD,
+      datasetId:  constants.BRIGHTDATA.DATASET_IDS.LINKDIN.JOBS_BY_KEYWORD,
       input: this.formatInput(input),
       limitPerInput: this.dataSizeLimiter,
       type: 'discover_new',

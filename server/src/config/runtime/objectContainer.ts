@@ -1,6 +1,5 @@
 import { Document } from '@langchain/core/documents';
 import { VectorRepository } from '../../repositories/vector.repository.js';
-import { ConstantsService } from '../../services/constants.service.js';
 import { EmbeddingService } from '../../services/embedding.service.js';
 import { ExtractBrightDataTextService } from '../../services/extractBrightDataText.service.js';
 import { IngestDataWorkflowService } from '../../services/ingestDataWorkflow.service.js';
@@ -12,8 +11,9 @@ import { ScrapeCompaniesByUrlStrategy } from '../../services/linkdin/scrapeCompa
 import { ScrapeJobsByKeywordStrategy } from '../../services/linkdin/scrapeJobsByKeyword.strategy.js';
 import { ScrapePostsByCompanyUrlStrategy } from '../../services/linkdin/scrapePostsByCompanyUrl.strategy.js';
 import { ScrapeProfilesByUrlStrategy } from '../../services/linkdin/scrapeProfilesByUrl.strategy.js';
+import { PermissionsRepository } from '../../repositories/permissions.repository.js';
 
-const KEYS = ConstantsService.OBJECT_CONTAINER_KEYS;
+const KEYS = constants.OBJECT_CONTAINER_KEYS;
 
 export interface ServiceRegistry {
   [KEYS.TEXT_SPLITTER_SERVICE]: TextSplitterService;
@@ -27,6 +27,7 @@ export interface ServiceRegistry {
   [KEYS.LINKDIN.SCRAPE_JOBS_BY_KEYWORD_STRATEGY]: IngestDataWorkflowService<Document>;
   [KEYS.LINKDIN.SCRAPE_COMPANIES_BY_URL_STRATEGY]: IngestDataWorkflowService<Document>;
   [KEYS.GLASSDOOR.SCRAPE_COMPANY_REVIEWS_STRATEGY]: IngestDataWorkflowService<Document>;
+  [KEYS.PERMISSIONS_REPOSITORY]: PermissionsRepository
 }
 
 export type ContainerKey = keyof ServiceRegistry;
@@ -102,6 +103,9 @@ export class ObjectContainer {
 
       case KEYS.VECTOR_REPOSITORY:
         return new VectorRepository() as ServiceRegistry[K];
+
+      case KEYS.PERMISSIONS_REPOSITORY:
+        return new PermissionsRepository() as ServiceRegistry[K];
 
       case KEYS.APP_TOKEN_SERVICE:
         return new JWTService() as ServiceRegistry[K];

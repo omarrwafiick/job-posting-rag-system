@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#212438" />
     <meta name="description" content="A calm, focused space to think with AI." />
+    <!-- update csp bellow to reflect production environment with https enforced -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: https:;
+        font-src 'self' data: https:;
+        connect-src 'self' http://localhost:3000;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+      "
+    />
     <title>AI Chat</title>
   </head>
   <body>

@@ -1,11 +1,9 @@
 import { ScrapeResult } from "../interfaces/scrapeService.interface";
-import { ConstantsService } from "./constants.service";
 
 export abstract class BrightDataScrapeService {
-  protected readonly constants = ConstantsService.BRIGHTDATA;
   protected readonly dataSizeLimiter = 20;
   private readonly apiKey: string | undefined = process.env.BRIGHTDATA_API_KEY;
-  private readonly baseUrl = this.constants.CONFIG.BASE_URL;
+  private readonly baseUrl = constants.BRIGHTDATA.CONFIG.BASE_URL;
 
   constructor() {
     if (!this.apiKey) {

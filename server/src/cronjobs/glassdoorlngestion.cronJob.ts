@@ -1,11 +1,8 @@
 import { AppJob } from './index.js';
 import { ObjectContainer } from '../config/runtime/objectContainer.js';
-import { ConstantsService } from '../services/constants.service.js';
 import { runWithPgLock } from '../utils/cronLock.util.js';
 
-const constants = ConstantsService;
-
-export const IngestCompaniesReviewsCronJob: AppJob = {
+const IngestCompaniesReviewsCronJob: AppJob = {
   name: 'Glassdoor Companies Reviews Ingestion',
   schedule: '0 6 * * *',
   task: () =>

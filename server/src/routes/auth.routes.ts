@@ -1,9 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { AuthController } from '../controllers/auth.controller.js';
-import { ConstantsService } from '../services/constants.service.js';
-
-const constants = ConstantsService;
 
 export async function authRoutes(app: FastifyInstance, prefix: string): Promise<void> {
   const server = app.withTypeProvider<ZodTypeProvider>();

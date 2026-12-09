@@ -9,6 +9,9 @@ The API and ingestion scheduler run in the same Fastify process. PostgreSQL with
 > [!NOTE]
 > **Design Choice — Public & Minimalist by Design:** This application intentionally operates without user accounts or user-level authentication. It is built as a minimalist, public read-only knowledge assistant over public job-posting data, so omitting user login introduces no user-data exposure or security risk. Short-lived, route-scoped HTTP-only session tokens are still used to protect the API endpoints against abuse, and full user authentication can easily be layered in later if private or multi-user capabilities are ever needed.
 
+> [!NOTE]
+> **Design Choice — Scheduled Scraping Over Request-Time Ingestion:** Data ingestion is handled through scheduled cron jobs rather than scraping synchronously when a user sends a query. Request-time scraping would introduce significant latency and negatively impact the user experience, while implementing a fully asynchronous ingestion pipeline would add unnecessary architectural complexity for the project's current requirements. Cron jobs provide a simple, predictable way to keep the knowledge base updated independently of user requests, while leaving room to adopt a more advanced event-driven or asynchronous pipeline as the system grows.
+
 
 ```text
                          ┌──────────────────────────┐

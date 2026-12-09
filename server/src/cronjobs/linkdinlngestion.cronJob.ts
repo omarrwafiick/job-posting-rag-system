@@ -1,11 +1,8 @@
 import { AppJob } from './index.js';
 import { ObjectContainer } from '../config/runtime/objectContainer.js';
-import { ConstantsService } from '../services/constants.service.js';
 import { runWithPgLock } from '../utils/cronLock.util.js';
 
-const constants = ConstantsService;
-
-export const IngestJobsByKeywordCronJob: AppJob = {
+const IngestJobsByKeywordCronJob: AppJob = {
   name: 'LinkedIn Jobs Ingestion',
   schedule: '0 2 * * *',
   task: () =>
@@ -18,7 +15,7 @@ export const IngestJobsByKeywordCronJob: AppJob = {
     }),
 };
 
-export const IngestProfilesByNameCronJob: AppJob = {
+const IngestProfilesByNameCronJob: AppJob = {
   name: 'LinkedIn Profiles By Name Ingestion',
   schedule: '0 3 * * *',
   task: () =>
@@ -31,7 +28,7 @@ export const IngestProfilesByNameCronJob: AppJob = {
     }),
 };
 
-export const IngestCompaniesByUrlCronJob: AppJob = {
+const IngestCompaniesByUrlCronJob: AppJob = {
   name: 'LinkedIn Companies Ingestion',
   schedule: '0 4 * * *',
   task: () =>
@@ -44,7 +41,7 @@ export const IngestCompaniesByUrlCronJob: AppJob = {
     }),
 };
 
-export const IngestPostsByCompanyUrlCronJob: AppJob = {
+const IngestPostsByCompanyUrlCronJob: AppJob = {
   name: 'LinkedIn Posts Ingestion',
   schedule: '0 5 * * *',
   task: () =>
@@ -57,7 +54,7 @@ export const IngestPostsByCompanyUrlCronJob: AppJob = {
     }),
 };
 
-export const IngestProfilesByUrlCronJob: AppJob = {
+const IngestProfilesByUrlCronJob: AppJob = {
   name: 'LinkedIn Profiles By URL Ingestion',
   schedule: '0 6 * * *',
   task: () =>
