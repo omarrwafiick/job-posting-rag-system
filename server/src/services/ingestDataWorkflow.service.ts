@@ -20,7 +20,7 @@ export class IngestDataWorkflowService<T> {
     * @returns An object containing the number of scraped records and inserted chunks.
     * @throws Will throw an error if any step in the workflow fails.
     * @dependencies This method depends on the following services:
-    * - ScrapeServiceInterface: Responsible for loading raw data based on the workflow type.
+    * - ScrapeServiceInterface: Responsible for loading raw data based on the workflow.
     * - TextSplitterServiceInterface: Responsible for splitting extracted text into manageable chunks.
     * - ExtractTextServiceInterface: Responsible for extracting text and metadata from raw records.
     * - EmbeddingServiceInterface: Responsible for generating embeddings for document chunks.
@@ -52,11 +52,11 @@ export class IngestDataWorkflowService<T> {
       const validRecords = rawData.filter((item: any) => item && !item.error);
 
       if (validRecords.length === 0) {
-        logger.warn(`No valid records found for workflow type`, { rawData });
+        logger.warn(`No valid records found for the workflow`, { rawData });
         return { scrapedRecords: 0, insertedChunks: 0 };
       }
 
-      logger.info(`Valid records found: ${validRecords.length} for workflow type`);
+      logger.info(`Valid records found: ${validRecords.length} for the workflow`);
       
       const texts = validRecords.map((item) => 
         this.extractTextService.extractText(item)
@@ -66,14 +66,14 @@ export class IngestDataWorkflowService<T> {
         this.extractTextService.extractMetadata(item)
       );
 
-      logger.info(`Extracted texts and metadata for workflow type`, { textsCount: texts.length, metadatasCount: metadatas.length });
+      logger.info(`Extracted texts and metadata for the workflow`, { textsCount: texts.length, metadatasCount: metadatas.length });
      
       const chunks = await this.textSplitterService.createDocumentsFromTexts(
         texts,
         metadatas
       );
   
-      logger.info(`Created document chunks for workflow type`, { chunksCount: chunks.length });
+      logger.info(`Created document chunks for workflow`, { chunksCount: chunks.length });
       
       logger.info('Starting embedding generation');
 

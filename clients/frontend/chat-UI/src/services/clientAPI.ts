@@ -19,6 +19,7 @@ export class clientAPI {
         method,
         headers: this.headers,
         data: body,
+        withCredentials: true,
       })
 
       debugLogger.debug('API request succeeded', {

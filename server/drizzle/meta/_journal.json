@@ -8,6 +8,13 @@
       "when": 1796699242822,
       "tag": "0000_simple_the_executioner",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796776806701,
+      "tag": "0001_create_permissions",
+      "breakpoints": true
     }
   ]
 }

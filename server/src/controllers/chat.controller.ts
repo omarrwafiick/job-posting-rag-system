@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { ChatRequestSchema } from "../validators/chatRequest.schema";
-import z from "zod/v3";
+import { z } from "zod";
 import { RetrieveGenerateService } from "../services/retrieveGenerate.service";
 import { handleResponse } from "../utils/response.util";
 

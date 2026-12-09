@@ -18,7 +18,13 @@ export class AuthController {
 
         const { token, sessionId } = await this.authService.generateToken(payload);
 
-        await this.authService.addPermission(sessionId, [...payload.allowedRoutes]);
+        const permissionAdded = await this.authService.addPermission(
+            sessionId,
+            [...payload.allowedRoutes]
+        );
+        if (!permissionAdded) {
+            throw new Error("Failed to register permissions for the new session");
+        }
         
         addCookieKey(reply, constants.APP_SECURITY_KEY_DETAILS.keyName, token);
 

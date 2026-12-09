@@ -7,6 +7,8 @@ export class PermissionsRepository{
     id: string,
     urls: string[]
   ): Promise<boolean> {
+    if (urls.length === 0) return false;
+
     const expiresAt = new Date(
       Date.now() +
         constants.APP_SECURITY_KEY_DETAILS.expiresInSeconds * 1000

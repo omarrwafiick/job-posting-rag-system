@@ -13,7 +13,7 @@ import { ScrapePostsByCompanyUrlStrategy } from '../../services/linkdin/scrapePo
 import { ScrapeProfilesByUrlStrategy } from '../../services/linkdin/scrapeProfilesByUrl.strategy.js';
 import { PermissionsRepository } from '../../repositories/permissions.repository.js';
 
-const KEYS = constants.OBJECT_CONTAINER_KEYS;
+const KEYS = globalThis.constants.OBJECT_CONTAINER_KEYS;
 
 export interface ServiceRegistry {
   [KEYS.TEXT_SPLITTER_SERVICE]: TextSplitterService;

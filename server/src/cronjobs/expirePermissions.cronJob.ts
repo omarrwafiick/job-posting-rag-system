@@ -4,7 +4,7 @@ import { runWithPgLock } from '../utils/cronLock.util.js';
 
 export const expirePermissionsCronJob: AppJob = {
   name: 'Expire Old Permissions',
-  schedule: '0 * * * *',
+  schedule: '0 7 * * *',
   task: () =>
     runWithPgLock(1005, 'Expire Old Permissions', async () => {
       await ObjectContainer.getObject(
