@@ -20,7 +20,6 @@ export class CronJobsScheduler {
             logger.info('Starting scheduled ingestion...');
             try {
                 await job.task();
-                logger.info(`Scheduled job complete`);
             } catch (error) {
                 logger.error('Scheduled job failed:', { err: error });
             }

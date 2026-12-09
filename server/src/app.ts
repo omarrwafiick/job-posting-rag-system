@@ -19,6 +19,7 @@ import { authRoutes } from './routes/auth.routes';
 import { glassdoorIngestionCronJob } from './cronjobs/glassdoorlngestion.cronJob';
 import cookie from '@fastify/cookie';
 import { logger } from './utils/logger.util';
+import { permissionsCronJob } from './cronjobs/expirePermissions.cronJob';
 
 const trustedProxyIps = process.env.TRUSTED_PROXY_IPS
   ?.split(',')
@@ -170,7 +171,11 @@ export class App {
   }
 
   private initializeCronJobsScheduler(): void {
-    const cronJobsScheduler = new CronJobsScheduler([...linkdinIngestionCronJob, ...glassdoorIngestionCronJob]);
+    const cronJobsScheduler = new CronJobsScheduler([
+      ...linkdinIngestionCronJob, 
+      ...glassdoorIngestionCronJob,
+      ...permissionsCronJob,
+    ]);
     cronJobsScheduler.start();
   }
 

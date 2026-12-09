@@ -2,6 +2,7 @@ import type { FastifyRequest, FastifyReply } from 'fastify';
 import { handleResponse } from '../utils/response.util';
 import { ConstantsService } from '../services/constants.service';
 import { clearCookieKey } from '../utils/cookies.util';
+import { ObjectContainer } from '../config/runtime/objectContainer';
 
 interface JwtPayload {
   sessionId: string;
@@ -15,12 +16,13 @@ export async function authorizationMiddleware(
   reply: FastifyReply
 ): Promise<void> {
   try {
+    const authService = ObjectContainer.getObject(constants.OBJECT_CONTAINER_KEYS.AUTH_SERVICE);
+    
     const decoded = await request.jwtVerify<JwtPayload>();
 
-    const currentRoute = request.routeOptions.url || 'NONE';
-    const userAllowedRoutes = decoded.allowedRoutes ?? [];
+    const userClaimedAllowedRoutes = decoded.allowedRoutes ?? [];
 
-    if (!hasAccess(userAllowedRoutes, currentRoute)) {
+    if (!authService.hasAccess(decoded.sessionId, userClaimedAllowedRoutes)) {
       return reply.status(403).send(
         handleResponse(false, {
           error: 'Forbidden',
@@ -41,8 +43,4 @@ export async function authorizationMiddleware(
 
 function clearCookie(reply: FastifyReply): void {
   clearCookieKey(reply, constants.APP_SECURITY_KEY_DETAILS.keyName);
-}
-
-function hasAccess(userAllowedRoutes: string[], currentRoute: string): boolean {
-  return userAllowedRoutes.some((route) => currentRoute.includes(route));
 }

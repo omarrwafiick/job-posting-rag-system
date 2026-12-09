@@ -2,12 +2,13 @@ import type { FastifyRequest, FastifyReply } from "fastify";
 import { ObjectContainer } from "../config/runtime/objectContainer";
 import { ConstantsService } from "../services/constants.service";
 import { addCookieKey } from "../utils/cookies.util";
+import { handleResponse } from "../utils/response.util";
 
 const constants = ConstantsService;
 
 export class AuthController {
     private authService = ObjectContainer.getObject(constants.OBJECT_CONTAINER_KEYS.AUTH_SERVICE);
-    
+
     public async generateSecret(
         request: FastifyRequest,
         reply: FastifyReply
@@ -18,10 +19,12 @@ export class AuthController {
             ]
         };
 
-        const token = await this.authService.generateToken(payload);
+        const { token, sessionId } = await this.authService.generateToken(payload);
+
+        await this.authService.addPermission(sessionId, [...payload.allowedRoutes]);
         
         addCookieKey(reply, constants.APP_SECURITY_KEY_DETAILS.keyName, token);
 
-        return reply.status(200).send({ success: true });
+        return reply.status(200).send(handleResponse(true, {}));
     }
 }
