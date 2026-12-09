@@ -15,15 +15,15 @@ const IngestJobsByKeywordCronJob: AppJob = {
     }),
 };
 
-const IngestProfilesByNameCronJob: AppJob = {
-  name: 'LinkedIn Profiles By Name Ingestion',
+const IngestProfilesByUrlCronJob: AppJob = {
+  name: 'LinkedIn Profiles By URL Ingestion',
   schedule: '0 3 * * *',
   task: () =>
-    runWithPgLock(1002, 'LinkedIn Profiles By Name Ingestion', async () => {
+    runWithPgLock(1002, 'LinkedIn Profiles By URL Ingestion', async () => {
       await ObjectContainer.getObject(
         constants.OBJECT_CONTAINER_KEYS.LINKDIN.SCRAPE_PROFILES_BY_URL_STRATEGY
       ).execute([
-        ...constants.BRIGHTDATA.LINKDIN_DEATAILS.PROFILE_NAMES,
+        ...constants.BRIGHTDATA.LINKDIN_DEATAILS.PROFILE_URLS,
       ]);
     }),
 };
@@ -54,23 +54,10 @@ const IngestPostsByCompanyUrlCronJob: AppJob = {
     }),
 };
 
-const IngestProfilesByUrlCronJob: AppJob = {
-  name: 'LinkedIn Profiles By URL Ingestion',
-  schedule: '0 6 * * *',
-  task: () =>
-    runWithPgLock(1005, 'LinkedIn Profiles By URL Ingestion', async () => {
-      await ObjectContainer.getObject(
-        constants.OBJECT_CONTAINER_KEYS.LINKDIN.SCRAPE_PROFILES_BY_URL_STRATEGY
-      ).execute([
-        ...constants.BRIGHTDATA.LINKDIN_DEATAILS.PROFILE_URLS,
-      ]);
-    }),
-};
 
 export const linkdinIngestionCronJob: AppJob[] = [
   IngestJobsByKeywordCronJob,
-  IngestProfilesByNameCronJob,
+  IngestProfilesByUrlCronJob,
   IngestCompaniesByUrlCronJob,
   IngestPostsByCompanyUrlCronJob,
-  IngestProfilesByUrlCronJob,
 ];
