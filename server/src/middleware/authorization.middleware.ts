@@ -19,7 +19,7 @@ export async function authorizationMiddleware(
 
     const userClaimedAllowedRoutes = decoded.allowedRoutes ?? [];
 
-    if (!authService.hasAccess(decoded.sessionId, userClaimedAllowedRoutes)) {
+    if (!(await authService.hasAccess(decoded.sessionId, userClaimedAllowedRoutes))) {
       return reply.status(403).send(
         handleResponse(false, {
           error: 'Forbidden',

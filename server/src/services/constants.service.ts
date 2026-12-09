@@ -51,18 +51,6 @@ export class ConstantsService {
                 'https://www.linkedin.com/in/Ryanlpeterman',
                 'https://www.linkedin.com/in/sahnlam',
             ],
-            PROFILE_NAMES: [
-                { first_name: 'Martin', last_name: 'Fowler' },
-                { first_name: 'Robert', last_name: 'C. Martin' },
-                { first_name: 'Kent', last_name: 'Beck' },
-                { first_name: 'Martin', last_name: 'Kleppmann' },
-                { first_name: 'Andrew', last_name: 'Ng' },
-                { first_name: 'Jeff', last_name: 'Dean' },
-                { first_name: 'Linus', last_name: 'Torvalds' },
-                { first_name: 'Brendan', last_name: 'Eich' },
-                { first_name: 'Guido', last_name: 'van Rossum' },
-                { first_name: 'Ryan', last_name: 'Dahl' },
-            ],
             JOB_SEARCH: [
                 {
                     location: 'Cairo',
@@ -121,10 +109,10 @@ export class ConstantsService {
     } as const;
     public static readonly APP_ROUTES ={
         AUTH: {
-            MAIN: '/auth',
+            MAIN: 'auth',
         },
         CHAT: {
-            MAIN: '/chat',
+            MAIN: 'chat',
         }
     } as const;
     public static readonly USER_ALLOWED_ROUTES = [

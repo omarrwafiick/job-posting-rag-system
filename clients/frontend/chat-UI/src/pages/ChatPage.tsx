@@ -90,7 +90,7 @@ function ChatPage() {
     try {
       await api.request<void>('/auth')
 
-      setIsAuthenticating(true)
+      setIsAuthenticating(false)
     } catch (error) {
       setAuthError(`Could not connect to the chat service. ${getErrorMessage(error)}`)
       setIsAuthenticating(false)

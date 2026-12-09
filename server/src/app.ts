@@ -30,7 +30,6 @@ export class App {
   private readonly isProd = process.env.NODE_ENV === 'production';
 
   constructor() {
-
     this.app = Fastify({
       trustProxy: trustedProxyIps?.length ? trustedProxyIps : false,
       bodyLimit: 1048576,
@@ -101,27 +100,25 @@ export class App {
       }),
     });
 
-    const securityData = constants.APP_SECURITY_KEY_DETAILS;
-
     if (process.env.JWT_SECRET) {
+      this.app.register(cookie);
+
       this.app.register(jwt, {
-        secret: process.env.JWT_SECRET,
+        secret: process.env.JWT_SECRET!,
         cookie: {
-          cookieName: securityData.keyName,
+          cookieName: constants.APP_SECURITY_KEY_DETAILS.keyName,
           signed: false,
         },
         verify: {
-          algorithms: [securityData.algorithm],
-          allowedIss: securityData.issuer,
-          allowedAud: securityData.audience,
+          algorithms: [constants.APP_SECURITY_KEY_DETAILS.algorithm],
+          allowedIss: constants.APP_SECURITY_KEY_DETAILS.issuer,
+          allowedAud: constants.APP_SECURITY_KEY_DETAILS.audience,
         },
       });
     }else{
       logger.error("Secret was not provided to run the app security");
       return this.exitApp();
     }
-
-    this.app.register(cookie);
   }
 
   private initializeRoutes(): void {

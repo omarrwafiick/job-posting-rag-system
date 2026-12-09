@@ -23,6 +23,6 @@ export async function chatRoutes(app: FastifyInstance, prefix: string): Promise<
         },
       },
     },
-    async () => await chatController.retreiveChatResponse.bind(chatController)
+    chatController.retreiveChatResponse.bind(chatController)
   );
 }

@@ -1,11 +1,8 @@
-import z from "zod/v3";
+import { z } from "zod";
 
 export const ChatRequestSchema = z.object({
   query: z
-    .string({
-      required_error: "Query is required",
-      invalid_type_error: "Query must be a string",
-    })
+    .string("Query is required")
     .transform((query) =>
       query
         .normalize("NFKC")
