@@ -14,7 +14,6 @@ import { handleResponse } from './utils/response.util';
 import rateLimit from '@fastify/rate-limit';
 import underPressure from '@fastify/under-pressure';
 import jwt from '@fastify/jwt'
-import { ConstantsService } from './services/constants.service';
 import { authRoutes } from './routes/auth.routes';
 import { glassdoorIngestionCronJob } from './cronjobs/glassdoorlngestion.cronJob';
 import cookie from '@fastify/cookie';
@@ -29,7 +28,6 @@ const trustedProxyIps = process.env.TRUSTED_PROXY_IPS
 export class App {
   public app: FastifyInstance;
   private readonly isProd = process.env.NODE_ENV === 'production';
-  private constants = ConstantsService;
 
   constructor() {
 
@@ -103,7 +101,7 @@ export class App {
       }),
     });
 
-    const securityData = this.constants.APP_SECURITY_KEY_DETAILS;
+    const securityData = constants.APP_SECURITY_KEY_DETAILS;
 
     if (process.env.JWT_SECRET) {
       this.app.register(jwt, {

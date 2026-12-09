@@ -1,6 +1,5 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { handleResponse } from '../utils/response.util';
-import { ConstantsService } from '../services/constants.service';
 import { clearCookieKey } from '../utils/cookies.util';
 import { ObjectContainer } from '../config/runtime/objectContainer';
 
@@ -8,8 +7,6 @@ interface JwtPayload {
   sessionId: string;
   allowedRoutes?: string[];
 }
-
-const constants = ConstantsService;
 
 export async function authorizationMiddleware(
   request: FastifyRequest,

@@ -1,9 +1,6 @@
 import { eq, gt, lt, and, arrayOverlaps } from 'drizzle-orm';
 import { db } from '../config/database/db.js';
 import { permissions } from '../models/permissions.model.js';
-import { ConstantsService } from '../services/constants.service.js';
-
-const constants = ConstantsService;
 
 export class PermissionsRepository{
   public async addPermission(

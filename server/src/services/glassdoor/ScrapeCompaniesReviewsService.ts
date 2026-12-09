@@ -9,7 +9,7 @@ export interface CompanyReviewInput {
 export class ScrapeCompaniesReviewsStrategy extends BrightDataScrapeService implements ScrapeServiceInterface {
   public async execute<TOutput>(input: CompanyReviewInput[]): Promise<ScrapeResult<TOutput>>{
     return await this.executeScrape({
-      datasetId: this.constants.DATASET_IDS.GLASSDOOR.GLASSDOOR_COMPANY_REVIEWS,
+      datasetId: constants.BRIGHTDATA.DATASET_IDS.GLASSDOOR.GLASSDOOR_COMPANY_REVIEWS,
       input: this.formatInput(input),
       limitPerInput: this.dataSizeLimiter,
     });

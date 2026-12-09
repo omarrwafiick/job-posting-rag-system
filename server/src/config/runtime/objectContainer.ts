@@ -1,6 +1,5 @@
 import { Document } from '@langchain/core/documents';
 import { VectorRepository } from '../../repositories/vector.repository.js';
-import { ConstantsService } from '../../services/constants.service.js';
 import { EmbeddingService } from '../../services/embedding.service.js';
 import { ExtractBrightDataTextService } from '../../services/extractBrightDataText.service.js';
 import { IngestDataWorkflowService } from '../../services/ingestDataWorkflow.service.js';
@@ -14,7 +13,7 @@ import { ScrapePostsByCompanyUrlStrategy } from '../../services/linkdin/scrapePo
 import { ScrapeProfilesByUrlStrategy } from '../../services/linkdin/scrapeProfilesByUrl.strategy.js';
 import { PermissionsRepository } from '../../repositories/permissions.repository.js';
 
-const KEYS = ConstantsService.OBJECT_CONTAINER_KEYS;
+const KEYS = constants.OBJECT_CONTAINER_KEYS;
 
 export interface ServiceRegistry {
   [KEYS.TEXT_SPLITTER_SERVICE]: TextSplitterService;

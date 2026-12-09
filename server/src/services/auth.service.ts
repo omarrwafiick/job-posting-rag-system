@@ -1,9 +1,7 @@
-import { ConstantsService } from "./constants.service";
 import { ObjectContainer } from "../config/runtime/objectContainer";
 import { logger } from "../utils/logger.util";
 import { maskSecret } from "../utils/mask.util";
 
-const constants = ConstantsService;
 export class AuthService{
     private readonly appTokenService = ObjectContainer.getObject(constants.OBJECT_CONTAINER_KEYS.APP_TOKEN_SERVICE);
     private readonly permissionsRepository = ObjectContainer.getObject(constants.OBJECT_CONTAINER_KEYS.PERMISSIONS_REPOSITORY);

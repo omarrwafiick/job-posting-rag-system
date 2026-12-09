@@ -1,10 +1,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { ObjectContainer } from "../config/runtime/objectContainer";
-import { ConstantsService } from "../services/constants.service";
 import { addCookieKey } from "../utils/cookies.util";
 import { handleResponse } from "../utils/response.util";
-
-const constants = ConstantsService;
 
 export class AuthController {
     private authService = ObjectContainer.getObject(constants.OBJECT_CONTAINER_KEYS.AUTH_SERVICE);

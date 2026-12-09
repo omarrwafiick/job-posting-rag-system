@@ -1,14 +1,11 @@
 import { tool } from '@langchain/core/tools';
 import { z } from 'zod';
 import { ObjectContainer } from '../runtime/objectContainer.js';
-import { ConstantsService } from '../../services/constants.service.js';
-
-const constants = ConstantsService.OBJECT_CONTAINER_KEYS;
 
 export const retrievalTool = tool(
   async ({ query }) => {
-    const embeddingService = ObjectContainer.getObject(constants.EMBEDDING_SERVICE);
-    const vectorRepository = ObjectContainer.getObject(constants.VECTOR_REPOSITORY);
+    const embeddingService = ObjectContainer.getObject(constants.OBJECT_CONTAINER_KEYS.EMBEDDING_SERVICE);
+    const vectorRepository = ObjectContainer.getObject(constants.OBJECT_CONTAINER_KEYS.VECTOR_REPOSITORY);
 
     const queryEmbedding = await embeddingService.embedQuery(query);
 
