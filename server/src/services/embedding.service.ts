@@ -1,10 +1,10 @@
-import { OllamaEmbeddings } from '@langchain/ollama';
 import { Document } from '@langchain/core/documents';
 import { embeddingModel } from '../config/agent/models';
 import { EmbeddingServiceInterface } from '../interfaces/embedding.interface';
+import { EmbeddingsInterface } from '@langchain/core/embeddings';
 
 export class EmbeddingService implements EmbeddingServiceInterface<Document> {
-  private model: OllamaEmbeddings;
+  private model: EmbeddingsInterface;
 
   constructor() {
     this.model = embeddingModel;
