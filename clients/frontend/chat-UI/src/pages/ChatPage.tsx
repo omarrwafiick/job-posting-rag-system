@@ -107,6 +107,10 @@ function ChatPage() {
   }, [authenticate])
 
   useEffect(() => {
+    if (messages.length === 0 && !isSending) {
+      return
+    }
+
     conversationEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [messages, isSending])
 
@@ -150,6 +154,36 @@ function ChatPage() {
   return (
     <div className="app-shell">
       <main className="chat-panel">
+        <header className="chat-header">
+          <div className="brand-lockup">
+            <svg className="brand-logo" aria-hidden="true" width="44" height="44" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="brand-spark-gradient" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#F0B7FF" />
+                  <stop offset="0.52" stopColor="#B98AFF" />
+                  <stop offset="1" stopColor="#8655F5" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M24 5.5 28.5 19.5 42.5 24 28.5 28.5 24 42.5 19.5 28.5 5.5 24 19.5 19.5 24 5.5Z"
+                fill="url(#brand-spark-gradient)"
+              />
+              <path
+                d="M38.2 5.2 39.7 9.3 43.8 10.8 39.7 12.3 38.2 16.4 36.7 12.3 32.6 10.8 36.7 9.3 38.2 5.2Z"
+                fill="#F5D7FF"
+              />
+              <path
+                d="M9.3 33.2c2.4 4.5 6.8 7.5 12 8.3"
+                stroke="url(#brand-spark-gradient)"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <circle cx="8.1" cy="31.1" r="1.7" fill="#D6B6FF" />
+              <circle cx="31.8" cy="38.1" r="1.2" fill="#BD93FF" />
+            </svg>
+            <p className="brand-title">Opportunity search</p>
+          </div>
+        </header>
         <section className="conversation" aria-label="Chat conversation">
           <div className="message-list" aria-live="polite">
             <AnimatePresence>
@@ -219,7 +253,7 @@ function ChatPage() {
               onSubmit={() => void sendMessage()}
               disabled={isAuthenticating || Boolean(authError)}
               isLoading={isSending}
-              placeholder="Type your message..."
+              placeholder="Ask about roles, companies, or people..."
             />
           </div>
         </footer>
